@@ -32,4 +32,4 @@ The campus, "Mesquite Flat", is invented. Its size, layout, machines and numbers
 
 ## The narration
 
-The words are in `site/js/story/`. `tools/voice/record.mjs` records them with ElevenLabs, which costs credits, and `tools/voice/cut.mjs` turns the recordings into what the page plays. Until that is done the page shows the words without a voice.
+The words are in `site/js/story/`. `tools/voice/record.mjs` records them with ElevenLabs, which costs credits, and keeps the takes in `assets/voice` (not in the repository). `tools/voice/cut.mjs` turns the takes into what the page plays, and `tools/voice/said.mjs` checks what was said against what was written. If you change a spoken line, that line has to be recorded again.
