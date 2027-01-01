@@ -1,0 +1,27 @@
+// The sound of the place, made on the spot: fans, hum, pumps, air, and how each fades with distance. Levels follow docs/evidence and research_notes (hvac_and_noise.md); the meter shows our estimate, not a measurement.
+import { CAMPUS, B, ROOMS } from './plan.js'; import { roomAt } from './world.js'; import { max, min, hypot, exp, clamp } from './util.js';
+const db = (x) => 10 * Math.log10(x), un = (d) => 10 ** (d / 10);
+/** The nearest point on each building's two chiller rows, and how loud a row is there: a line of fans falls 3 dB for each doubling close by, 6 dB further off, and the air takes its share. */
+export function outdoorLevel(x, y, z) { let s = un(30), best = 1e9; for (const b of CAMPUS.buildings) for (const e of [-1, 1]) { const cz = b.z + e * B.chill.z, dx = max(0, Math.abs(x - b.x) - 133), dz = max(0, Math.abs(z - cz) - 7), d = max(1.5, hypot(dx, dz, max(0, y - 3))); best = min(best, d); const L = 89 - 10 * Math.log10(1 + d / 3) - (d > 85 ? 10 * Math.log10(d / 85) : 0) - d * .0045; s += un(L); } return { L: db(s), d: best }; }
+export const ROOM_DB = { lobby: 42, secure: 44, corridor0: 46, ops: 48, corridorA: 50, meet: 55, corridorB: 58, hall: 72, gallery: 84, battery: 62, elec: 70 };
+export class Sound {
+  constructor(W) { this.W = W; this.on = true; this.L = 40; this.test = null; }
+  wake() {
+    if (this.c) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(), out = this.out = c.createGain(), lim = c.createDynamicsCompressor(); lim.threshold.value = -12; out.gain.value = this.on ? 1 : 0; out.connect(lim).connect(c.destination); const n = c.sampleRate * 4, mk = (f) => { const b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); f(d); for (let i = 0; i < 4000; i++) { const t = i / 4000; d[i] = d[i] * t + d[n - 4000 + i] * (1 - t); } } return b; };
+    const pink = mk((d) => { let a = 0, b = 0, e = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a = .997 * a + w * .05; b = .96 * b + w * .12; e = .6 * e + w * .2; d[i] = (a + b + e) * .55; } }); const noise = (to) => { const s = c.createBufferSource(); s.buffer = pink; s.loop = true; s.loopEnd = (n - 4000) / c.sampleRate; s.start(0, Math.random() * 2); s.connect(to); return s; }, filt = (type, f, q = .7) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }, gain = (v = 0) => { const g = c.createGain(); g.gain.value = v; return g; }, osc = (f, v, to, type = 'sine') => { const o = c.createOscillator(), g = gain(v); o.type = type; o.frequency.value = f; o.connect(g).connect(to); o.start(); return o; };
+    // fans of the chillers: a broad rush with two low blade notes, dulled by distance
+    { const g = this.fans = gain(), lo = this.fanLo = filt('lowpass', 6000), b = gain(.9); noise(b); b.connect(lo); const t = gain(.5); osc(85, .16, t); osc(85.7, .12, t); osc(170.6, .05, t); osc(51, .1, t); t.connect(lo); lo.connect(g).connect(out); }
+    // indoors: air through the fan walls, pumps, and the faint hiss of the coolant units
+    { const g = this.hall = gain(), a = filt('lowpass', 1800), b = filt('bandpass', 420, .5); noise(a); a.connect(g); noise(b); b.connect(g); osc(118, .05, g); osc(236.6, .03, g); osc(59, .05, g); g.connect(out); } { const g = this.pump = gain(), b = filt('bandpass', 700, .6); noise(b); b.connect(g); osc(149, .1, g); osc(298, .05, g); osc(447, .02, g, 'triangle'); g.connect(out); }
+    { const g = this.hum = gain(); osc(120, .28, g); osc(240, .18, g); osc(360, .07, g); osc(480, .04, g); g.connect(out); } // transformers
+    { const g = this.diesel = gain(), b = filt('lowpass', 480), e = gain(.8), am = gain(.5); noise(e); osc(45, .5, am, 'sine'); am.connect(e.gain); e.connect(b); osc(90, .3, b, 'sawtooth'); osc(45, .25, b, 'sawtooth'); b.connect(g).connect(out); }
+    { const g = this.wind = gain(), b = filt('bandpass', 380, .5); noise(b); b.connect(g); osc(.13, 90, b.frequency); g.connect(out); }
+  }
+  mute(m) { this.on = !m; if (this.c) this.out.gain.setTargetAtTime(m ? 0 : 1, this.c.currentTime, .08); } pause(p) { if (this.c) p ? this.c.suspend() : this.c.resume(); }
+  update() {
+    const W = this.W, p = W.g.cam.position; let o = { fans: 0, hall: 0, pump: 0, hum: 0, diesel: 0, wind: 0 }, lp = 6000; const r = p.y < 7 ? roomAt(p.x, p.z, .3) : null, amp = (L) => clamp(10 ** ((L - 92) / 26), 0, 1); // softened: a true copy would leave half the scenes silent
+    if (W.zone === 'studio') this.L = 30; else if (r) { const L = ROOM_DB[r]; this.L = L; if (r === 'gallery') { o.pump = amp(L) * .8; o.hall = amp(L) * .6; } else if (r === 'elec' || r === 'battery') { o.hum = amp(L) * .6; o.hall = amp(L) * .5; } else o.hall = amp(L); }
+    else { const q = outdoorLevel(p.x, p.y, p.z); this.L = q.L; o.fans = amp(q.L) * (W.fanK ?? 1); lp = 900 + 6800 * exp(-q.d / 140); o.wind = .05; const s = C4(p); o.hum = .5 * exp(-s / 40); } if (W.diesel) { o.diesel = W.diesel * .5; this.L = db(un(this.L) + un(78) * W.diesel); } const duck = W.talking ? .5 : 1; if (!this.c) return; const t = this.c.currentTime; for (const k of Object.keys(o)) this[k].gain.setTargetAtTime(o[k] * duck * .55, t, .25); this.fanLo.frequency.setTargetAtTime(lp, t, .3);
+  }
+}
+const C4 = (p) => { const [a, b, c, d] = CAMPUS.substation; return hypot(max(a - p.x, p.x - c, 0), max(b - p.z, p.z - d, 0), p.y); };
