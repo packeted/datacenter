@@ -1,464 +1,98 @@
 [
- {
-  "c": "arrive",
-  "t": "Companies asked to connect 438 gigawatts in Texas by June 2026",
-  "s": "Utility Dive, 2026",
-  "u": "https://www.utilitydive.com/news/texas-facing-438-gw-queue-approves-initial-large-load-interconnection-pro/823367/"
- },
- {
-  "c": "arrive",
-  "t": "By December 2026, about 180 gigawatts had qualified for the first big study",
-  "s": "Texas grid operator ERCOT, 2026",
-  "u": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf"
- },
- {
-  "c": "arrive",
-  "t": "The developer of the real campus points to Abilene's plentiful wind power",
-  "s": "Crusoe, 2026",
-  "u": "https://www.crusoe.ai/about/communities/texas/abilene"
- },
- {
-  "c": "arrive",
-  "t": "A third separate fiber route was planned for the Abilene campus",
-  "s": "FiberLight",
-  "u": "https://www.fiberlight.com/?p=7844"
- },
- {
-  "c": "arrive",
-  "t": "Microsoft's Wisconsin site took more than 46 miles of foundation piles",
-  "s": "Microsoft, 2025",
-  "u": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/"
- },
- {
-  "c": "build",
-  "t": "One Abilene building took about sixteen months, from cleared ground to running",
-  "s": "Epoch AI, 2026",
-  "u": "https://epoch.ai/data/data-centers/satellite-explorer/OpenAIStargateAbilene"
- },
- {
-  "c": "build",
-  "t": "672 wall panels in four types closed each building in under eight weeks",
-  "s": "Engineering News-Record, 2025",
-  "u": "https://www.enr.com/articles/61133-project-team-pushes-limits-on-abilene-data-center-job"
- },
- {
-  "c": "build",
-  "t": "A large transformer can take as long as four years to arrive",
-  "s": "PwC, in pv magazine, 2026",
-  "u": "https://pv-magazine-usa.com/2026/05/11/u-s-transformer-market-faces-severe-supply-constraints-as-lead-times-extend-to-four-years/"
- },
- {
-  "c": "build",
-  "t": "More than 9,000 construction jobs at Abilene at the busiest time",
-  "s": "Crusoe, 2026",
-  "u": "https://www.crusoe.ai/about/communities/texas/abilene"
- },
- {
-  "c": "build",
-  "t": "About ten million dollars of work went in on a typical day",
-  "s": "Bentley Systems and DPR Construction",
-  "u": "https://www.bentley.com/en/blog/in-texas-dpr-construction-rewriting-playbook/"
- },
- {
-  "c": "build",
-  "t": "Three Microsoft buildings in Wisconsin took 120 miles of medium-voltage cable",
-  "s": "Microsoft, 2025",
-  "u": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/"
- },
- {
-  "c": "build",
-  "t": "A loaded rack weighs roughly 4,000 pounds, about the same as a pickup",
-  "s": "NVIDIA, 2026",
-  "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"
- },
- {
-  "c": "power",
-  "t": "Abilene's one-gigawatt substation covers 12.5 acres and has five main transformers",
-  "s": "Mortenson, 2026",
-  "u": "https://www.mortenson.com/projects/abilene-data-center-development"
- },
- {
-  "c": "power",
-  "t": "A large main transformer typically weighs about 185 tons",
-  "s": "US Department of Energy, 2014",
-  "u": "https://www.energy.gov/sites/prod/files/2014/04/f15/LPTStudyUpdate-040914.pdf"
- },
- {
-  "c": "power",
-  "t": "One Vera Rubin rack can draw up to 227 kilowatts",
-  "s": "NVIDIA, 2026",
-  "u": "https://dam-cdn.nvd.orangelogic.com/AssetLink/v5rf2icnf86o26e464tf6djn23r8ibhe.pdf"
- },
- {
-  "c": "power",
-  "t": "Each hall at Abilene holds up to 25 megawatts of computers",
-  "s": "Engineering News-Record, 2025",
-  "u": "https://www.enr.com/articles/61133-project-team-pushes-limits-on-abilene-data-center-job"
- },
- {
-  "c": "backup",
-  "t": "Groups of four power units can be built so any three are enough",
-  "s": "STACK Infrastructure",
-  "u": "https://www.stackinfra.com/resources/blog/weighing-in-on-block-vs-distributed-redundancy/"
- },
- {
-  "c": "backup",
-  "t": "A large chiller can restart in about two and a half minutes",
-  "s": "Vertiv data sheet",
-  "u": "https://www.vertiv.com/4aeb3c/globalassets/shared/vertiv-coolloop-prime-chiller-3000ma_data-sheet_na-english_sl-80505.pdf"
- },
- {
-  "c": "backup",
-  "t": "Abilene was built with ten gas turbines and 62 backup diesel generators",
-  "s": "Texas Tribune, 2026",
-  "u": "https://www.texastribune.org/2026/07/09/texas-data-centers-ai-power-plants-pollution-state-permits/"
- },
- {
-  "c": "backup",
-  "t": "Microsoft's AI chips in Atlanta run without backup generators or backup batteries",
-  "s": "Microsoft, 2025",
-  "u": "https://blogs.microsoft.com/blog/2025/11/12/infinite-scale-the-architecture-behind-the-azure-ai-superfactory/"
- },
- {
-  "c": "backup",
-  "t": "Testing runs each backup generator for well under a day a year",
-  "s": "Microsoft, 2026",
-  "u": "https://local.microsoft.com/wp-content/uploads/2026/06/Boards-Mount-Pleasant-6.2.pdf"
- },
- {
-  "c": "secure",
-  "t": "An eight-foot steel fence rings Abilene, with another around the machinery",
-  "s": "Abilene air permit, Texas",
-  "u": "https://drive.google.com/file/d/1FgfX6hqojlBtqNXJHjzJmnwWAMx4_M0b/view"
- },
- {
-  "c": "secure",
-  "t": "A road barrier can stop a 15,000-pound truck at 50 miles an hour",
-  "s": "Delta Scientific",
-  "u": "https://deltascientific.com/product/wedge-barricade-hd300/"
- },
- {
-  "c": "secure",
-  "t": "Google's data centers have six layers of security",
-  "s": "Google",
-  "u": "https://www.datacenters.google/advancing-security"
- },
- {
-  "c": "secure",
-  "t": "Fewer than one in a hundred Google staff ever enter these rooms",
-  "s": "Google",
-  "u": "https://www.datacenters.google/discovering-data-centers/how-does-google-secure-its-data-centers"
- },
- {
-  "c": "secure",
-  "t": "Microsoft checks people for metal on the way in and out",
-  "s": "Microsoft",
-  "u": "https://learn.microsoft.com/en-us/azure/security/fundamentals/physical-security"
- },
- {
-  "c": "layout",
-  "t": "The H-shaped building plan follows the drawings for Abilene",
-  "s": "Abilene air permit, Texas",
-  "u": "https://drive.google.com/file/d/1FgfX6hqojlBtqNXJHjzJmnwWAMx4_M0b/view"
- },
- {
-  "c": "hall",
-  "t": "Each Vera Rubin rack holds 72 AI chips and 36 ordinary processors",
-  "s": "NVIDIA, 2026",
-  "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"
- },
- {
-  "c": "hall",
-  "t": "In Nvidia's own 40-rack layout, only 16 racks hold the AI chips",
-  "s": "NVIDIA, 2026",
-  "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"
- },
- {
-  "c": "hall",
-  "t": "The storage systems at Microsoft’s Wisconsin AI site are five football fields long",
-  "s": "Microsoft, 2025",
-  "u": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/"
- },
- {
-  "c": "hall",
-  "t": "AI sites are built differently from those that host websites, email and business applications",
-  "s": "Microsoft, 2025",
-  "u": "https://news.microsoft.com/source/features/ai/from-wisconsin-to-atlanta-microsoft-connects-datacenters-to-build-its-first-ai-superfactory/"
- },
- {
-  "c": "hall",
-  "t": "Google’s AI zones stand away from its standard ones",
-  "s": "Google Cloud, 2026",
-  "u": "https://docs.cloud.google.com/compute/docs/regions-zones/ai-zones"
- },
- {
-  "c": "hall",
-  "t": "In ordinary data centers, the most common kind of rack uses four or five kilowatts",
-  "s": "Uptime Institute, 2026",
-  "u": "https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf?version=0"
- },
- {
-  "c": "hall",
-  "t": "ChatGPT’s app data is kept in about forty ordinary cloud regions",
-  "s": "OpenAI, 2026",
-  "u": "https://openai.com/index/scaling-storage-one-billion-users-part-one/"
- },
- {
-  "c": "cool",
-  "t": "About 96 percent of a Vera Rubin rack's heat leaves in liquid",
-  "s": "Lenovo, 2026",
-  "u": "https://lenovopress.lenovo.com/lp2527.pdf"
- },
- {
-  "c": "cool",
-  "t": "Nvidia's newest racks accept cooling water as warm as 113 degrees",
-  "s": "NVIDIA, 2026",
-  "u": "https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/"
- },
- {
-  "c": "cool",
-  "t": "One coolant unit can carry 2.3 megawatts of heat",
-  "s": "Vertiv data sheet",
-  "u": "https://www.vertiv.com/49c04e/globalassets/shared/vertiv-coolchip-cdu-2300kw-data-sheet-sl-80005.pdf"
- },
- {
-  "c": "cool",
-  "t": "Abilene has about 640 air-cooled chillers, counted from pictures",
-  "s": "Epoch AI, 2026",
-  "u": "https://epoch.ai/data/data-centers/satellite-explorer/OpenAIStargateAbilene"
- },
- {
-  "c": "cool",
-  "t": "Filling Abilene's cooling pipes takes about eight million gallons, once",
-  "s": "Crusoe",
-  "u": "https://www.crusoe.ai/resources/blog/an-inside-look-at-the-abilene-ai-data-center"
- },
- {
-  "c": "cool",
-  "t": "A 125-acre alfalfa field in Texas can take about 90 million gallons a year",
-  "s": "Texas Water Development Board",
-  "u": "https://www.twdb.texas.gov/publications/reports/numbered_reports/doc/R378_IrrigationMetering.pdf"
- },
- {
-  "c": "cool",
-  "t": "Google's Iowa site consumed more than 1.3 billion gallons in 2025",
-  "s": "Google environmental report, 2026",
-  "u": "https://sustainability.google/google-2026-environmental-report/"
- },
- {
-  "c": "air",
-  "t": "A one-gigawatt design sends air to the machines at about 81 degrees",
-  "s": "Trane",
-  "u": "https://www.trane.com/content/dam/Trane/Commercial/global/markets/data-centers/Trane-ReferenceDesign-TCA.pdf"
- },
- {
-  "c": "air",
-  "t": "Twenty data centers in one sound study had a clear, steady tone",
-  "s": "American University, 2026",
-  "u": "https://www.eurekalert.org/news-releases/1155232"
- },
- {
-  "c": "air",
-  "t": "Microsoft traced the Wisconsin noise to cooling fans, and limited their speed",
-  "s": "Microsoft, 2026",
-  "u": "https://local.microsoft.com/blog/testing-underway-to-understand-noise-at-our-mount-pleasant-datacenter/"
- },
- {
-  "c": "air",
-  "t": "Neighbors of the Wisconsin site sued Microsoft over noise in July 2026",
-  "s": "Wisconsin Public Radio, 2026",
-  "u": "https://www.wpr.org/news/microsoft-sued-noise-complaints-at-new-mount-pleasant-data-center"
- },
- {
-  "c": "air",
-  "t": "Microsoft was reported to have settled the noise lawsuit by December 2026",
-  "s": "Insurance Journal, 2026",
-  "u": "https://www.insurancejournal.com/news/national/2026/12/03/894339.htm"
- },
- {
-  "c": "air",
-  "t": "Loudoun County, Virginia, limits data center noise near homes to 55 decibels",
-  "s": "Loudoun County",
-  "u": "https://www.loudoun.gov/6405/Data-Centers-Noise-and-Air-Quality"
- },
- {
-  "c": "rack",
-  "t": "The rack is about seven and a half feet tall, two feet wide",
-  "s": "Lenovo, 2026",
-  "u": "https://lenovopress.lenovo.com/lp2527.pdf"
- },
- {
-  "c": "rack",
-  "t": "Five thousand copper cables, over two miles of them, link the chips",
-  "s": "NVIDIA, 2026",
-  "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"
- },
- {
-  "c": "rack",
-  "t": "Chips in one rack can share 216 trillion bytes a second",
-  "s": "NVIDIA, 2026",
-  "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"
- },
- {
-  "c": "rack",
-  "t": "Nvidia says a tray now takes five minutes to assemble, not two hours",
-  "s": "NVIDIA, 2026",
-  "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"
- },
- {
-  "c": "chip",
-  "t": "One Rubin chip has 336 billion transistors",
-  "s": "NVIDIA, 2026",
-  "u": "https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/"
- },
- {
-  "c": "chip",
-  "t": "Nvidia says it can do fifty million billion small sums a second",
-  "s": "NVIDIA, 2026",
-  "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"
- },
- {
-  "c": "chip",
-  "t": "Memory feeds each chip 19.2 trillion bytes a second",
-  "s": "NVIDIA, 2026",
-  "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"
- },
- {
-  "c": "chip",
-  "t": "A twelve-layer memory stack is about as thick as a credit card",
-  "s": "SK hynix, in ServeTheHome, 2026",
-  "u": "https://www.servethehome.com/sk-hynix-hbm-packaging-at-hot-chips-2026/"
- },
- {
-  "c": "chip",
-  "t": "One chip is reported to use up to 2,300 watts",
-  "s": "SemiAnalysis, 2026",
-  "u": "https://newsletter.semianalysis.com/p/vera-rubin-extreme-co-design-an-evolution"
- },
- {
-  "c": "network",
-  "t": "Two layers of switches can join about 131,000 chips",
-  "s": "OpenAI, Microsoft and others, 2026",
-  "u": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf"
- },
- {
-  "c": "network",
-  "t": "Each rack of 72 chips needs 1,152 strands of glass",
-  "s": "AFL, in Data Center Dynamics",
-  "u": "https://www.datacenterdynamics.com/en/marketwatch/fiber-cant-be-an-afterthought-for-ai-data-centers/"
- },
- {
-  "c": "network",
-  "t": "One pair of glass strands can carry 51 trillion bits a second",
-  "s": "Meta, 2025",
-  "u": "https://engineering.fb.com/2025/10/16/data-center-engineering/10x-backbone-how-meta-is-scaling-backbone-connectivity-for-ai/"
- },
- {
-  "c": "network",
-  "t": "Microsoft linked its Wisconsin and Atlanta sites, seven hundred miles apart",
-  "s": "Microsoft, 2025",
-  "u": "https://news.microsoft.com/source/features/ai/from-wisconsin-to-atlanta-microsoft-connects-datacenters-to-build-its-first-ai-superfactory/"
- },
- {
-  "c": "network",
-  "t": "Dallas to New York and back takes a signal 37 thousandths of a second",
-  "s": "WonderNetwork",
-  "u": "https://wondernetwork.com/pings/Dallas"
- },
- {
-  "c": "dogs",
-  "t": "GPT-6.3 Astra writes at nearly fifty tokens a second",
-  "s": "Artificial Analysis, 2026",
-  "u": "https://artificialanalysis.ai/models/gpt-6-3-astra"
- },
- {
-  "c": "dogs",
-  "t": "A typical question uses about a third of a watt-hour",
-  "s": "OpenAI, 2026",
-  "u": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/"
- },
- {
-  "c": "dogs",
-  "t": "OpenAI lists Cloudflare among the companies that handle its data",
-  "s": "OpenAI",
-  "u": "https://openai.com/policies/sub-processor-list/"
- },
- {
-  "c": "dogs",
-  "t": "In one published design, a model is spread across many chips",
-  "s": "DeepSeek, 2025",
-  "u": "https://arxiv.org/abs/2505.09343"
- },
- {
-  "c": "modes",
-  "t": "Chat was over three times busier at its peak than at its quietest",
-  "s": "Study of Microsoft cloud records, 2024",
-  "u": "https://arxiv.org/abs/2408.00741"
- },
- {
-  "c": "modes",
-  "t": "Elon Musk says a building for answering needs less than half the fiber",
-  "s": "Elon Musk, on Digg, 2026",
-  "u": "https://digg.com/ai/gwzohb8f"
- },
- {
-  "c": "train",
-  "t": "Grok 5 was trained on 220,000 chips and 100 trillion tokens",
-  "s": "SpaceXSI, 2026",
-  "u": "https://spacexsi.com/news/grok-5"
- },
- {
-  "c": "train",
-  "t": "With 100,000 chips, Meta estimates a failure every eighteen minutes",
-  "s": "Meta, 2026",
-  "u": "https://arxiv.org/abs/2602.00277"
- },
- {
-  "c": "train",
-  "t": "Microsoft's published design keeps one full copy of the model per rack",
-  "s": "Microsoft AI, 2026",
-  "u": "https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf"
- },
- {
-  "c": "train",
-  "t": "Training makes power demand swing by tens of megawatts or more",
-  "s": "Microsoft, OpenAI and NVIDIA, 2025",
-  "u": "https://arxiv.org/abs/2508.14318"
- },
- {
-  "c": "close",
-  "t": "Average rents in Abilene rose 66 percent in the year to December 2026",
-  "s": "Marketplace, with Zillow figures, 2026",
-  "u": "https://www.marketplace.org/story/2026/12/15/data-center-construction-is-raising-housing-costs-in-abilene-texas"
- },
- {
-  "c": "close",
-  "t": "Oracle says Abilene will receive an estimated thirty million dollars a year",
-  "s": "Texas Standard, 2026",
-  "u": "https://texasstandard.org/stories/abilene-tx-stargate-ai-data-center-economy-housing-crisis/"
- },
- {
-  "c": "close",
-  "t": "City and county agreed to an 85 percent property tax cut for ten years",
-  "s": "Texas Standard",
-  "u": "https://texasstandard.org/stories/stargate-data-center-abilene-texas-construction-ai-artificial-intelligence/"
- },
- {
-  "c": "close",
-  "t": "Finding a shelter resident a home can now take up to six months",
-  "s": "KUT, 2026",
-  "u": "https://www.kut.org/energy-environment/2026-08-12/abilene-tx-stargate-ai-data-center-economy-housing-crisis"
- },
- {
-  "c": "close",
-  "t": "A second gas plant, of about 1,330 megawatts, has been requested beside Abilene",
-  "s": "Texas environmental regulator, 2026",
-  "u": "https://s3.amazonaws.com/s3.documentcloud.org/documents/28574593/air-nsr-airpermits-400428-permits-public-20260811-preliminary-determination-summary-8588007.pdf"
- },
- {
-  "c": "close",
-  "t": "Data centers used 4.7 percent of US electricity in 2024, perhaps 11.8 by 2030",
-  "s": "US Department of Energy, 2025",
-  "u": "https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update"
- }
+{"c": "arrive", "t": "Companies asked to connect 438 gigawatts in Texas by June 2026", "s": "Utility Dive, 2026", "u": "https://www.utilitydive.com/news/texas-facing-438-gw-queue-approves-initial-large-load-interconnection-pro/823367/"},
+{"c": "arrive", "t": "By December 2026, about 180 gigawatts had qualified for the first big study", "s": "Texas grid operator ERCOT, 2026", "u": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf"},
+{"c": "arrive", "t": "The developer of the real campus points to Abilene's plentiful wind power", "s": "Crusoe, 2026", "u": "https://www.crusoe.ai/about/communities/texas/abilene"},
+{"c": "arrive", "t": "A third separate fiber route was planned for the Abilene campus", "s": "FiberLight", "u": "https://www.fiberlight.com/?p=7844"},
+{"c": "arrive", "t": "Microsoft's Wisconsin site took more than 46 miles of foundation piles", "s": "Microsoft, 2025", "u": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/"},
+{"c": "build", "t": "One Abilene building took about sixteen months, from cleared ground to running", "s": "Epoch AI, 2026", "u": "https://epoch.ai/data/data-centers/satellite-explorer/OpenAIStargateAbilene"},
+{"c": "build", "t": "672 wall panels in four types closed each building in under eight weeks", "s": "Engineering News-Record, 2025", "u": "https://www.enr.com/articles/61133-project-team-pushes-limits-on-abilene-data-center-job"},
+{"c": "build", "t": "A large transformer can take as long as four years to arrive", "s": "PwC, in pv magazine, 2026", "u": "https://pv-magazine-usa.com/2026/05/11/u-s-transformer-market-faces-severe-supply-constraints-as-lead-times-extend-to-four-years/"},
+{"c": "build", "t": "More than 9,000 construction jobs at Abilene at the busiest time", "s": "Crusoe, 2026", "u": "https://www.crusoe.ai/about/communities/texas/abilene"},
+{"c": "build", "t": "About ten million dollars of work went in on a typical day", "s": "Bentley Systems and DPR Construction", "u": "https://www.bentley.com/en/blog/in-texas-dpr-construction-rewriting-playbook/"},
+{"c": "build", "t": "Three Microsoft buildings in Wisconsin took 120 miles of medium-voltage cable", "s": "Microsoft, 2025", "u": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/"},
+{"c": "build", "t": "A loaded rack weighs roughly 4,000 pounds, about the same as a pickup", "s": "NVIDIA, 2026", "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"},
+{"c": "power", "t": "Abilene's one-gigawatt substation covers 12.5 acres and has five main transformers", "s": "Mortenson, 2026", "u": "https://www.mortenson.com/projects/abilene-data-center-development"},
+{"c": "power", "t": "A large main transformer typically weighs about 185 tons", "s": "US Department of Energy, 2014", "u": "https://www.energy.gov/sites/prod/files/2014/04/f15/LPTStudyUpdate-040914.pdf"},
+{"c": "power", "t": "One Vera Rubin rack can draw up to 227 kilowatts", "s": "NVIDIA, 2026", "u": "https://dam-cdn.nvd.orangelogic.com/AssetLink/v5rf2icnf86o26e464tf6djn23r8ibhe.pdf"},
+{"c": "power", "t": "Each hall at Abilene holds up to 25 megawatts of computers", "s": "Engineering News-Record, 2025", "u": "https://www.enr.com/articles/61133-project-team-pushes-limits-on-abilene-data-center-job"},
+{"c": "backup", "t": "Groups of four power units can be built so any three are enough", "s": "STACK Infrastructure", "u": "https://www.stackinfra.com/resources/blog/weighing-in-on-block-vs-distributed-redundancy/"},
+{"c": "backup", "t": "A large chiller can restart in about two and a half minutes", "s": "Vertiv data sheet", "u": "https://www.vertiv.com/4aeb3c/globalassets/shared/vertiv-coolloop-prime-chiller-3000ma_data-sheet_na-english_sl-80505.pdf"},
+{"c": "backup", "t": "Abilene was built with ten gas turbines and 62 backup diesel generators", "s": "Texas Tribune, 2026", "u": "https://www.texastribune.org/2026/07/09/texas-data-centers-ai-power-plants-pollution-state-permits/"},
+{"c": "backup", "t": "Microsoft's AI chips in Atlanta run without backup generators or backup batteries", "s": "Microsoft, 2025", "u": "https://blogs.microsoft.com/blog/2025/11/12/infinite-scale-the-architecture-behind-the-azure-ai-superfactory/"},
+{"c": "backup", "t": "Testing runs each backup generator for well under a day a year", "s": "Microsoft, 2026", "u": "https://local.microsoft.com/wp-content/uploads/2026/06/Boards-Mount-Pleasant-6.2.pdf"},
+{"c": "secure", "t": "An eight-foot steel fence rings Abilene, with another around the machinery", "s": "Abilene air permit, Texas", "u": "https://drive.google.com/file/d/1FgfX6hqojlBtqNXJHjzJmnwWAMx4_M0b/view"},
+{"c": "secure", "t": "A road barrier can stop a 15,000-pound truck at 50 miles an hour", "s": "Delta Scientific", "u": "https://deltascientific.com/product/wedge-barricade-hd300/"},
+{"c": "secure", "t": "Google's data centers have six layers of security", "s": "Google", "u": "https://www.datacenters.google/advancing-security"},
+{"c": "secure", "t": "Fewer than one in a hundred Google staff ever enter these rooms", "s": "Google", "u": "https://www.datacenters.google/discovering-data-centers/how-does-google-secure-its-data-centers"},
+{"c": "secure", "t": "Microsoft checks people for metal on the way in and out", "s": "Microsoft", "u": "https://learn.microsoft.com/en-us/azure/security/fundamentals/physical-security"},
+{"c": "layout", "t": "The H-shaped building plan follows the drawings for Abilene", "s": "Abilene air permit, Texas", "u": "https://drive.google.com/file/d/1FgfX6hqojlBtqNXJHjzJmnwWAMx4_M0b/view"},
+{"c": "layout", "t": "OpenAI had the use of about 1.9 gigawatts in 2025", "s": "OpenAI, January 2026", "u": "https://openai.com/index/a-business-that-scales-with-the-value-of-intelligence/"},
+{"c": "layout", "t": "About 5.7 gigawatts at the end of 2026, by one estimate", "s": "Fractual, December 2026", "u": "https://fractual.co"},
+{"c": "layout", "t": "How computing is counted in H100s", "s": "Epoch AI", "u": "https://epoch.ai/data/ai-chip-users-documentation/methodology"},
+{"c": "hall", "t": "Each Vera Rubin rack holds 72 AI chips and 36 ordinary processors", "s": "NVIDIA, 2026", "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"},
+{"c": "hall", "t": "In Nvidia's own 40-rack layout, only 16 racks hold the AI chips", "s": "NVIDIA, 2026", "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"},
+{"c": "hall", "t": "The storage systems at Microsoft’s Wisconsin AI site are five football fields long", "s": "Microsoft, 2025", "u": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/"},
+{"c": "hall", "t": "AI sites are built differently from those that host websites, email and business applications", "s": "Microsoft, 2025", "u": "https://news.microsoft.com/source/features/ai/from-wisconsin-to-atlanta-microsoft-connects-datacenters-to-build-its-first-ai-superfactory/"},
+{"c": "hall", "t": "Google’s AI zones stand away from its standard ones", "s": "Google Cloud, 2026", "u": "https://docs.cloud.google.com/compute/docs/regions-zones/ai-zones"},
+{"c": "hall", "t": "In ordinary data centers, the most common kind of rack uses four or five kilowatts", "s": "Uptime Institute, 2026", "u": "https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf?version=0"},
+{"c": "hall", "t": "ChatGPT’s app data is kept in about forty ordinary cloud regions", "s": "OpenAI, 2026", "u": "https://openai.com/index/scaling-storage-one-billion-users-part-one/"},
+{"c": "hall", "t": "How a bad fiber link is mended, as the technician explains", "s": "Nvidia", "u": "https://docs.nvidia.com/networking/display/IBClusterOpMainGuide/List+of+Scenarios"},
+{"c": "cool", "t": "About 96 percent of a Vera Rubin rack's heat leaves in liquid", "s": "Lenovo, 2026", "u": "https://lenovopress.lenovo.com/lp2527.pdf"},
+{"c": "cool", "t": "Nvidia's newest racks accept cooling water as warm as 113 degrees", "s": "NVIDIA, 2026", "u": "https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/"},
+{"c": "cool", "t": "One coolant unit can carry 2.3 megawatts of heat", "s": "Vertiv data sheet", "u": "https://www.vertiv.com/49c04e/globalassets/shared/vertiv-coolchip-cdu-2300kw-data-sheet-sl-80005.pdf"},
+{"c": "cool", "t": "Abilene has about 640 air-cooled chillers, counted from pictures", "s": "Epoch AI, 2026", "u": "https://epoch.ai/data/data-centers/satellite-explorer/OpenAIStargateAbilene"},
+{"c": "cool", "t": "Filling Abilene's cooling pipes takes about eight million gallons, once", "s": "Crusoe", "u": "https://www.crusoe.ai/resources/blog/an-inside-look-at-the-abilene-ai-data-center"},
+{"c": "cool", "t": "A 125-acre alfalfa field in Texas can take about 90 million gallons a year", "s": "Texas Water Development Board", "u": "https://www.twdb.texas.gov/publications/reports/numbered_reports/doc/R378_IrrigationMetering.pdf"},
+{"c": "cool", "t": "Google's Iowa site consumed more than 1.3 billion gallons in 2025", "s": "Google environmental report, 2026", "u": "https://sustainability.google/google-2026-environmental-report/"},
+{"c": "air", "t": "A one-gigawatt design sends air to the machines at about 81 degrees", "s": "Trane", "u": "https://www.trane.com/content/dam/Trane/Commercial/global/markets/data-centers/Trane-ReferenceDesign-TCA.pdf"},
+{"c": "air", "t": "Twenty data centers in one sound study had a clear, steady tone", "s": "American University, 2026", "u": "https://www.eurekalert.org/news-releases/1155232"},
+{"c": "air", "t": "Microsoft traced the Wisconsin noise to cooling fans, and limited their speed", "s": "Microsoft, 2026", "u": "https://local.microsoft.com/blog/testing-underway-to-understand-noise-at-our-mount-pleasant-datacenter/"},
+{"c": "air", "t": "Neighbors of the Wisconsin site sued Microsoft over noise in July 2026", "s": "Wisconsin Public Radio, 2026", "u": "https://www.wpr.org/news/microsoft-sued-noise-complaints-at-new-mount-pleasant-data-center"},
+{"c": "air", "t": "Microsoft was reported to have settled the noise lawsuit by December 2026", "s": "Insurance Journal, 2026", "u": "https://www.insurancejournal.com/news/national/2026/12/03/894339.htm"},
+{"c": "air", "t": "Loudoun County, Virginia, limits data center noise near homes to 55 decibels", "s": "Loudoun County", "u": "https://www.loudoun.gov/6405/Data-Centers-Noise-and-Air-Quality"},
+{"c": "rack", "t": "The rack is about seven and a half feet tall, two feet wide", "s": "Lenovo, 2026", "u": "https://lenovopress.lenovo.com/lp2527.pdf"},
+{"c": "rack", "t": "Five thousand copper cables, over two miles of them, link the chips", "s": "NVIDIA, 2026", "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"},
+{"c": "rack", "t": "Chips in one rack can share 216 trillion bytes a second", "s": "NVIDIA, 2026", "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"},
+{"c": "rack", "t": "Nvidia says a tray now takes five minutes to assemble, not two hours", "s": "NVIDIA, 2026", "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"},
+{"c": "chip", "t": "One Rubin chip has 336 billion transistors", "s": "NVIDIA, 2026", "u": "https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/"},
+{"c": "chip", "t": "Nvidia says it can do fifty million billion small sums a second", "s": "NVIDIA, 2026", "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"},
+{"c": "chip", "t": "Memory feeds each chip 19.2 trillion bytes a second", "s": "NVIDIA, 2026", "u": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"},
+{"c": "chip", "t": "A twelve-layer memory stack is about as thick as a credit card", "s": "SK hynix, in ServeTheHome, 2026", "u": "https://www.servethehome.com/sk-hynix-hbm-packaging-at-hot-chips-2026/"},
+{"c": "chip", "t": "One chip is reported to use up to 2,300 watts", "s": "SemiAnalysis, 2026", "u": "https://newsletter.semianalysis.com/p/vera-rubin-extreme-co-design-an-evolution"},
+{"c": "network", "t": "Two layers of switches can join about 131,000 chips", "s": "OpenAI, Microsoft and others, 2026", "u": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf"},
+{"c": "network", "t": "Each rack of 72 chips needs 1,152 strands of glass", "s": "AFL, in Data Center Dynamics", "u": "https://www.datacenterdynamics.com/en/marketwatch/fiber-cant-be-an-afterthought-for-ai-data-centers/"},
+{"c": "network", "t": "One pair of glass strands can carry 51 trillion bits a second", "s": "Meta, 2025", "u": "https://engineering.fb.com/2025/10/16/data-center-engineering/10x-backbone-how-meta-is-scaling-backbone-connectivity-for-ai/"},
+{"c": "network", "t": "Microsoft linked its Wisconsin and Atlanta sites, seven hundred miles apart", "s": "Microsoft, 2025", "u": "https://news.microsoft.com/source/features/ai/from-wisconsin-to-atlanta-microsoft-connects-datacenters-to-build-its-first-ai-superfactory/"},
+{"c": "network", "t": "Dallas to New York and back takes a signal 37 thousandths of a second", "s": "WonderNetwork", "u": "https://wondernetwork.com/pings/Dallas"},
+{"c": "genome", "t": "GPT-6.3 Astra writes at nearly fifty tokens a second", "s": "Artificial Analysis, 2026", "u": "https://artificialanalysis.ai/models/gpt-6-3-astra"},
+{"c": "genome", "t": "A typical question uses about a third of a watt-hour", "s": "OpenAI, 2026", "u": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/"},
+{"c": "genome", "t": "OpenAI lists Cloudflare among the companies that handle its data", "s": "OpenAI", "u": "https://openai.com/policies/sub-processor-list/"},
+{"c": "genome", "t": "In one published design, a model is spread across many chips", "s": "DeepSeek, 2025", "u": "https://arxiv.org/abs/2505.09343"},
+{"c": "genome", "t": "A typical genome differs from the standard one in 4.1 to 5 million places, and about thirty of them are linked to an illness", "s": "1000 Genomes Project, Nature, 2015", "u": "https://doi.org/10.1038/nature15393"},
+{"c": "genome", "t": "A change seen in fewer than a fifth of the readings isn’t trusted", "s": "gnomAD", "u": "https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability"},
+{"c": "genome", "t": "Clopidogrel works poorly in people with two changed copies of CYP2C19", "s": "US Food and Drug Administration", "u": "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/fda-drug-safety-communication-reduced-effectiveness-plavix-clopidogrel-patients-who-are-poor"},
+{"c": "genome", "t": "Factor V Leiden and blood clots", "s": "MedlinePlus", "u": "https://medlineplus.gov/genetics/condition/factor-v-leiden-thrombophilia"},
+{"c": "genome", "t": "The change behind PKU", "s": "ClinVar", "u": "https://ncbi.nlm.nih.gov/clinvar/RCV000000607"},
+{"c": "modes", "t": "Chat was over three times busier at its peak than at its quietest", "s": "Study of Microsoft cloud records, 2024", "u": "https://arxiv.org/abs/2408.00741"},
+{"c": "modes", "t": "Elon Musk says a building for answering needs less than half the fiber", "s": "Elon Musk, on Digg, 2026", "u": "https://digg.com/ai/gwzohb8f"},
+{"c": "train", "t": "Grok 5 was trained on 220,000 chips and 100 trillion tokens", "s": "SpaceXSI, 2026", "u": "https://spacexsi.com/news/grok-5"},
+{"c": "train", "t": "With 100,000 chips, Meta estimates a failure every eighteen minutes", "s": "Meta, 2026", "u": "https://arxiv.org/abs/2602.00277"},
+{"c": "train", "t": "Microsoft's published design keeps one full copy of the model per rack", "s": "Microsoft AI, 2026", "u": "https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf"},
+{"c": "train", "t": "Training makes power demand swing by tens of megawatts or more", "s": "Microsoft, OpenAI and NVIDIA, 2025", "u": "https://arxiv.org/abs/2508.14318"},
+{"c": "money", "t": "About $60 billion for each gigawatt, by the company’s own figure", "s": "Nvidia, earnings call, August 2026", "u": "https://s201.q4cdn.com/141608511/files/content_files/TRANSCRIPT_-NVIDIA-Corp-NVDA-US-Q2-2027-Earnings-Call-26-August-2026-5_00-PM-ET.pdf"},
+{"c": "money", "t": "What one rack costs: $7 to 8 million, estimated", "s": "Epoch AI", "u": "https://epoch.ai/data/ai-chip-sales-documentation/methodology"},
+{"c": "money", "t": "What a gigawatt of these racks costs, and how it divides", "s": "Bernstein, by way of Investing.com, 2026", "u": "https://www.investing.com/news/technology-news/what-it-costs-to-deploy-1gw-of-nvidia-vera-rubin-infrastructure-4740730"},
+{"c": "money", "t": "Another breakdown, for the racks before these", "s": "Brookings, 2026", "u": "https://www.brookings.edu/wp-content/uploads/2026/09/4c_Van-Nieuwerburgh.pdf"},
+{"c": "money", "t": "What the site costs without its computers", "s": "Cushman & Wakefield, 2026", "u": "https://www.cushmanwakefield.com/en/united-states/insights/data-center-development-cost-guide"},
+{"c": "money", "t": "The average Texas factory price for electricity", "s": "US Energy Information Administration", "u": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_06_b"},
+{"c": "money", "t": "How long the chips last: both sides", "s": "CNBC, 2025", "u": "https://www.cnbc.com/2025/11/14/ai-gpu-depreciation-coreweave-nvidia-michael-burry.html"},
+{"c": "money", "t": "What programmers pay for each token", "s": "OpenAI price list", "u": "https://developers.openai.com/api/docs/pricing"},
+{"c": "money", "t": "More than $300 billion over five years for 4.5 gigawatts", "s": "OpenAI and Oracle", "u": "https://openai.com/index/five-new-stargate-sites/"},
+{"c": "money", "t": "OpenAI expected to take in about $35 billion in 2026", "s": "The Information, by way of PYMNTS", "u": "https://www.pymnts.com/news/artificial-intelligence/2026/openai-raises-2026-cash-burn-projection-80percent-45-billion-dollars/"},
+{"c": "close", "t": "Average rents in Abilene rose 66 percent in the year to December 2026", "s": "Marketplace, with Zillow figures, 2026", "u": "https://www.marketplace.org/story/2026/12/15/data-center-construction-is-raising-housing-costs-in-abilene-texas"},
+{"c": "close", "t": "Oracle says Abilene will receive an estimated thirty million dollars a year", "s": "Texas Standard, 2026", "u": "https://texasstandard.org/stories/abilene-tx-stargate-ai-data-center-economy-housing-crisis/"},
+{"c": "close", "t": "City and county agreed to an 85 percent property tax cut for ten years", "s": "Texas Standard", "u": "https://texasstandard.org/stories/stargate-data-center-abilene-texas-construction-ai-artificial-intelligence/"},
+{"c": "close", "t": "Finding a shelter resident a home can now take up to six months", "s": "KUT, 2026", "u": "https://www.kut.org/energy-environment/2026-08-12/abilene-tx-stargate-ai-data-center-economy-housing-crisis"},
+{"c": "close", "t": "A second gas plant, of about 1,330 megawatts, has been requested beside Abilene", "s": "Texas environmental regulator, 2026", "u": "https://s3.amazonaws.com/s3.documentcloud.org/documents/28574593/air-nsr-airpermits-400428-permits-public-20260811-preliminary-determination-summary-8588007.pdf"},
+{"c": "close", "t": "Data centers used 4.7 percent of US electricity in 2024, perhaps 11.8 by 2030", "s": "US Department of Energy, 2025", "u": "https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update"}
 ]

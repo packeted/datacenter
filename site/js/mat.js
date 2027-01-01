@@ -61,5 +61,5 @@ const EMIT = `{float e=vS.z;float load=.6;vec3 tint=vec3(0.);if(vI>=0.&&uActN.x>
 const mk = (o = {}) => wire(new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0, ...o }), { key: 'surf' + (o.side || 0), vdecl: VD, vert: V, decl: FD, surf: SURF, rough: ROUGH, metal: METAL, norm: NORM, emit: EMIT });
 export const surface = mk(), surface2 = mk({ side: THREE.DoubleSide });
 /** One copy for each sheet of labels. */
-export function surfaceWith(labels, two) { const m = mk(two ? { side: THREE.DoubleSide } : {}); const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); s.uniforms.uTl = { value: labels }; }; return m; }
+export function surfaceWith(labels, two) { const m = mk(two ? { side: THREE.DoubleSide } : {}); const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); s.uniforms.uTl = { value: labels }; }; m.userData.tex = [labels]; return m; }
 export const surfaceShadow = shadowMat({ vdecl: 'attribute vec4 aS;flat varying int vL;', vert: 'vQ=uv;vL=int(aS.x*255.+.5);', fdecl: 'flat varying int vL;' + PAT, frag: 'if(vL>=50)discard;if(vL>=40){vec2 s;if(cover(vL,vQ,s)<ign(gl_FragCoord.xy))discard;}' });

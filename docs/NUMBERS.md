@@ -101,6 +101,9 @@ Checked on 31 December 2026 against the narration (`say`), the figures on screen
 | layout/close | 5 billionths of a second a yard | Worked out by us | Physics | 0.914 m ÷ 204,000 km/s = 4.5 billionths (5 is for a meter) | change |
 | layout/many | 32 halls, 4,096 racks, 294,912 chips | Our design | | 8 × 4; × 128; × 72 | ok |
 | layout/many | Abilene: about 455,000 older chips | The company's figure | evidence: `openai_stargate.md` | | ok |
+| layout/measure | OpenAI has the use of about five gigawatts at the end of 2026 | Reported; no official figure | opened: [Fractual](https://fractual.co) 5.7 (21 Dec 2026); SemiAnalysis at least 5 and Spear about 4.8, both relayed; [NextBigFuture](https://nextbigfuture.substack.com/p/weekly-tracking-ai-gigawatts-revenue) "near 3". The last figure from OpenAI itself is about 1.9 for 2025: [OpenAI](https://openai.com/index/a-business-that-scales-with-the-value-of-intelligence/) | 1 ÷ 5.7 = 18%, 1 ÷ 4.8 = 21%. On the lowest estimate it would be a third | ok |
+| layout/measure | The newest chips do about twice as much with each watt | Worked out by us | evidence: [Epoch AI on Abilene](https://epoch.ai/data/ai-data-centers/directory/openai-stargate-abilene): 1,019,000 H100 equivalents on 824 MW | 2.61 million ÷ 1,000 MW against 1,019,000 ÷ 824 MW = 2.1 times | ok |
+| layout/measure | Two and a half million H100s; the share is more like two fifths | Worked out by us | [NVIDIA](https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/); method: [Epoch AI](https://epoch.ai/data/ai-chip-users-documentation/methodology) | One Rubin 17.5 ÷ one H100 1.98 (8-bit, petaflops) = 8.84; × 294,912 = 2.61 million. OpenAI's fleet, our estimate: 5.5 to 6.4 million, so 40 to 47%. Peak figures, not real use | ok |
 
 ## 7. hall
 
@@ -111,6 +114,7 @@ Checked on 31 December 2026 against the narration (`say`), the figures on screen
 | hall/cdu | One coolant unit for every eight racks | Our design | | 128 ÷ 16 = 8; 8 × 227 × 0.96 = 1.74 MW, under 2.3 MW | ok |
 | hall/plain | 320 supporting racks | Our design | | 320 ÷ 448 = 71% of racks | ok |
 | hall/plain | "Nvidia and Oracle plan a similar share" | Reported, in part | opened: NVIDIA blog (40 racks); evidence: 1,152 chips, so 16 AI racks | 24 ÷ 40 = 60%. Nothing published by Oracle supports the claim | change |
+| hall/plain | Most websites and email live in other, ordinary data centers | Documented | evidence: `storage-and-cloud.md` | | ok |
 | hall/hot | 100–115 °F | Worked out by us | | from the air flow | ok |
 
 ## 8. cool
@@ -122,6 +126,7 @@ Checked on 31 December 2026 against the narration (`say`), the figures on screen
 | cool/cdu | 2.3 MW through one cabinet | Documented | evidence: [Vertiv](https://www.vertiv.com/49c04e/globalassets/shared/vertiv-coolchip-cdu-2300kw-data-sheet-sl-80005.pdf) | | ok |
 | cool/yard | 80 chillers a building, 640 on the campus | Reported, for Abilene | opened: Epoch AI | 8 × 80 | ok |
 | cool/hot | Water at 113 °F | Documented | opened: NVIDIA blog (45 °C), Lenovo (17–45 °C) | 45 × 1.8 + 32 = 113 | ok |
+| cool/hot | Chips like to be cool, but are so much hotter than the water that warm water will do | Documented | evidence: `cooling-and-water.md`, `nvidia.md` | | ok |
 | cool/fill | About 10 million gallons, once; Abilene 8 million | Worked out by us; The company's figure | evidence: [Crusoe](https://www.crusoe.ai/resources/blog/an-inside-look-at-the-abilene-ai-data-center) | 8 × 1.25 million | ok |
 | cool/fill | Round once every 25 minutes; one part in twenty added a year | Worked out by us | | 4.73 million L ÷ 190,000 L a minute = 24.9 min; 0.5 ÷ 10 million gal = 5% | ok |
 | cool/field | About 7 million gallons a year | Worked out by us | | 0.5 top-up + 6.5 taps, cleaning, testing | ok |
@@ -180,18 +185,20 @@ Checked on 31 December 2026 against the narration (`say`), the figures on screen
 | network/world | Wisconsin to Atlanta, 700 miles | The company's figure | evidence: [Microsoft](https://news.microsoft.com/source/features/ai/from-wisconsin-to-atlanta-microsoft-connects-datacenters-to-build-its-first-ai-superfactory/) | | ok |
 | network/world | 41 ms to New York and back | Worked out by us | evidence: [WonderNetwork](https://wondernetwork.com/pings/Dallas) | 36.8 from Dallas + about 4 = 41 | ok |
 
-## 13. dogs
+## 13. genome
 
 | Shot | Claim | Basis | Source | How worked out | Verdict |
 |---|---|---|---|---|---|
-| dogs/edge | Cloudflare first, then one of several data centers | Documented | evidence: [OpenAI](https://openai.com/policies/sub-processor-list/) | | ok |
-| dogs/edge | "In glass, the trip takes about twenty thousandths of a second" | Worked out by us | | 1,000 miles ÷ 204,000 km/s = 7.9 thousandths in a straight line; 13 to 18 by real routes | change |
-| dogs/read | 9,700 tokens in one pass | Worked out by us | evidence: `request-and-training.md` | | ok |
-| dogs/think, grow, bug, fix, done | Clock: 1:11, 8:01, 8:43, 12:26, 13:30 | Worked out by us | evidence: `request-and-training.md` | 34,400 tokens ÷ 49 a second = 11.7 min, plus the test runs | ok |
-| dogs/write | 49 tokens a second | Reported | opened: [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-3-astra) | On 31 Dec 2026 it showed 45 at the highest effort, and 45 to 50 across all the settings. It moves from week to week | change |
-| dogs/write | "the whole rack goes to work"; more than a hundred hops for each token | Worked out by us, from another design | evidence: [DeepSeek paper](https://arxiv.org/abs/2505.09343) | 58 layers × 2 = 116. OpenAI has not published how this model is built | change |
-| dogs/cost | 34,000 tokens, about 30 Wh, a hundred times a quick question | Worked out by us; The company's figure | evidence: [OpenAI](https://openai.com/index/how-much-water-and-electricity-does-ai-use/) (0.33 Wh) | range 15–90 Wh; 30 ÷ 0.33 = 91; 10 W bulb × 3 h = 30 Wh | ok |
-| dogs/cost | About two teaspoons of water on average | Worked out by us | evidence: as above | 10 mL = 2 teaspoons | ok |
+| genome/edge | Cloudflare first, then one of several data centers | Documented | evidence: [OpenAI](https://openai.com/policies/sub-processor-list/) | | ok |
+| genome/edge | "In glass, the trip takes less than twenty thousandths of a second" | Worked out by us | | 1,000 miles ÷ 204,000 km/s = 7.9 thousandths in a straight line; 13 to 18 by real routes | ok |
+| genome/read | About five million differences; hundreds of millions of tokens; the model holds about one million | Documented; worked out by us | evidence: `genome.md` §1 | 5 million × 45 = 225 million. Window: 1,050,000 | ok |
+| genome/think, sift, left, done | Clock: 0:42, 4:36, 8:11, 9:02 | Worked out by us | evidence: `genome.md` §4 | 18,500 tokens ÷ 49 a second = 6.3 min, plus the program's run and the overhead | ok |
+| genome/write | 49 tokens a second | Reported | opened: [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-3-astra) | On 31 Dec 2026 it showed 45 to 50 across all the settings. It moves from week to week | ok |
+| genome/write | "the whole rack goes to work"; more than a hundred hops for each token | Worked out by us, from another design | evidence: [DeepSeek paper](https://arxiv.org/abs/2505.09343) | 58 layers × 2 = 116. OpenAI has not published how this model is built | ok |
+| genome/sift | More than nineteen in twenty are common; about thirty are linked to an illness | Documented | evidence: [Nature 2015](https://doi.org/10.1038/nature15393) | | ok |
+| genome/check | 30 readings, 5 show it, half should | Documented rule, invented case | evidence: `genome.md` §2 | 5 ÷ 30 = 0.17, below gnomAD's 0.2 | ok |
+| genome/left | A heart drug, blood clots, a carrier | Documented facts, invented person | evidence: `genome.md` §3 | | ok |
+| genome/cost | 18,500 tokens, about 20 Wh, sixty times a quick question, a teaspoon of water | Worked out by us; the company's figure | evidence: [OpenAI](https://openai.com/index/how-much-water-and-electricity-does-ai-use/) (0.33 Wh) | range 10 to 50 Wh; 20 ÷ 0.33 = 61; 10 W × 2 h = 20 Wh; 7 mL | ok |
 
 ## 14. modes
 
@@ -215,7 +222,27 @@ Checked on 31 December 2026 against the narration (`say`), the figures on screen
 | train/sum | If evaporated, more than 300 million gallons | Worked out by us | | 3 billion × 37 ÷ 365 = 304 million (264 to 395) | ok |
 | train/after | "That takes months more" | No source | opened: SpaceXSI gives no time | | change |
 
-## 16. close
+## 16. money
+
+All sums are in `docs/evidence/economics.md`. Prices are from outside estimates: no maker publishes them.
+
+| Shot | Claim | Basis | Source | How worked out | Verdict |
+|---|---|---|---|---|---|
+| money/total | A little over $50 billion, ten more or less | Worked out by us | evidence §8a | $53 billion, range 43 to 66. Bernstein's $47 billion for 3,557 racks, scaled to ours, gives 54 | ok |
+| money/total | "Nvidia says sixty" | The company's figure | evidence §1: earnings call, 26 August 2026 | | ok |
+| money/racks | $7 to 8 million a rack; about $31 billion | Reported; worked out by us | evidence §3: Epoch AI, Morgan Stanley, Bernstein | 4,096 × $7.5 million = $30.7 billion | ok |
+| money/other | About $6 billion more; seventy cents of every dollar | Worked out by us | evidence §2, §8a | 20% of the racks, as Brookings has it. 37 ÷ 53 = 70%. Barclays: 65 to 70% | ok |
+| money/rest | Power 6, cooling 2, buildings and the rest 8 | Worked out by us | evidence §8a: Cushman & Wakefield, Bernstein | 4 for buildings and land + 4 for design and contingency | ok |
+| money/land | 1,100 acres for less than two racks | Worked out by us | evidence §3: asking prices of $9,000 to 11,000 an acre | $12 million against $15 million | ok |
+| money/land | Transformers: a few million dollars each | Reported, a planning price from 2024 | evidence §3 | $6,880 per MVA × 300 = $2 million. No price actually paid in 2026 was found | ok, "probably" |
+| money/year | Electricity $1.5 million a day | Worked out by us | evidence §5a: US Energy Information Administration, 6.83 cents | 8.19 TWh × $68.3 ÷ 365 | ok |
+| money/year | People, upkeep and taxes about as much again | Worked out by us, weak | evidence §5b | $0.5 billion ÷ 365 = $1.4 million | ok |
+| money/year | Wear: about $20 million a day over five years; some say five is hopeful | Worked out by us | evidence §5c: company accounts up to six years, critics two to three | $37 billion ÷ 5 ÷ 365 = $20.3 million | ok |
+| money/income | A quick question about a cent, the genome nearer a dollar | Documented prices; worked out by us | evidence §7: OpenAI's price list | GPT-6.2 Sol: $0.009. Astra, 18,500 tokens: 80 cents to $1. These are prices, not costs | ok |
+| money/income, pay | $13 billion a year, at 10% | Worked out by us | evidence §8c | Oracle's contract with OpenAI: $300 billion ÷ 5 years ÷ 4.5 GW = $13 billion | ok |
+| money/pay | More than a third of what OpenAI was expected to take in during 2026 | Reported | evidence §6c: The Information, by way of PYMNTS | 13 ÷ 35 = 37% | ok |
+
+## 17. close
 
 | Shot | Claim | Basis | Source | How worked out | Verdict |
 |---|---|---|---|---|---|
@@ -227,7 +254,7 @@ Checked on 31 December 2026 against the narration (`say`), the figures on screen
 | close/cost | "let the gas plant grow to nearly four times its size" | Documented | opened: [Texas regulator's summary](https://s3.amazonaws.com/s3.documentcloud.org/documents/28574593/air-nsr-airpermits-400428-permits-public-20260811-preliminary-determination-summary-8588007.pdf), [San Angelo LIVE](https://sanangelolive.com/news/business/2026-12-22/abilene-residents-question-crusoe-air-permits-stargate-power-plant-expansion) | It is a **new** plant of 1,330 MW and 39 turbines, on top of the 360.5 MW there now. 1,330 ÷ 360.5 = 3.7 times as big; the two together would be 4.7 times today's | change |
 | close/share | 4.7% in 2024; 11.8% by 2030 | Documented | evidence: [US Department of Energy](https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update) | the middle estimate | ok |
 
-## 17. exploring (the texts beside machines, and the About page)
+## 18. exploring (the texts beside machines, and the About page)
 
 Everything in `site/js/info.js` that is not listed here is the tour's own number, with the scene it comes from named beside it. Storage and ordinary cloud work: `docs/evidence/storage-and-cloud.md`.
 
@@ -242,6 +269,17 @@ Everything in `site/js/info.js` that is not listed here is the tour's own number
 | header | 25 minutes round | Worked out by us | | See cool/fill | ok |
 | About | An ordinary rack most often uses 4–5 kW | Documented | opened: [Uptime Institute 2026](https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf?version=0), page 9 | The most common answer, 28% of sites | ok |
 | About | ChatGPT's app data is in about forty cloud regions | Documented | opened: [OpenAI](https://openai.com/index/scaling-storage-one-billion-users-part-one/) | Account and app data. Nothing says where whole conversations are kept | ok |
+
+## 19. talk (people you can talk to)
+
+| Line | Claim | Basis | Source |
+|---|---|---|---|
+| link | A fiber link that keeps dropping out is one of the most common faults | Reported | [Network World](https://www.networkworld.com/article/4065844/cisco-ai-demands-more-reliable-optical-networking-components.html), [Fierce Network](https://www.fierce-network.com/broadband/how-one-bad-optical-link-can-stall-entire-ai-cluster) |
+| link | Thousands of chips end up waiting for the slowest | Reported | Fierce Network, as above |
+| link | Very often it is dirt | Documented | [Dell](https://www.dell.com/support/kbdoc/en-us/000246018/contaminants-such-as-dust-on-fiber-optic-connector-end-face-causes-poor-io-performance) |
+| link | The light comes through a part about a tenth as wide as a hair | Documented; worked out by us | [NVIDIA](https://docs.nvidia.com/dgx-superpod/design-guide-cabling-data-centers/latest/ndr-maintenance.html): about 9 thousandths of a millimeter. A hair is 50 to 100 |
+| link | Pull it out, clean both ends, inspect, put it back; then replace the transceiver; then test | Documented | [NVIDIA cluster maintenance guide](https://docs.nvidia.com/networking/display/IBClusterOpMainGuide/List+of+Scenarios), [link diagnostic](https://docs.nvidia.com/networking/display/nvidiamlnxosusermanualv3114002/link+diagnostic+per+port) |
+| the card beside them | 466 stops in 54 days of training Llama 3 on 16,000 chips, about four in five of them hardware | Documented | [Meta, 2024](https://arxiv.org/abs/2407.21783) |
 
 ## Right, but fragile
 

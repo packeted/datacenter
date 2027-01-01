@@ -67,3 +67,5 @@ export const DOORS = {
   toB: [19.45, -42.9, 3.5, 3.1, 'x'], hall: [HALL.xc, -46.95, 2.6, 2.7, 'x'], gallery: [21, -46.95, 2.6, 2.7, 'x'], battery: [63, -46.95, 1.9, 2.5, 'x'], elec: [80, -46.95, 2.6, 2.7, 'x'], galHall: [31.35, -109, 1.9, 2.5, 'z'], batElec: [69.75, -60, 1.9, 2.5, 'z'], glass: [55.3, 0, 21.8, 5.8, 'z', .05],
   ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['fan' + i, [31.35, -51.4 - i * 5.9, 4.3, 4, 'z', .1]])),
 };
+/** Where a technician stands, at the last AI rack of a group. */
+export const TECH = [42.45, -99.2];

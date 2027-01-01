@@ -1,7 +1,7 @@
 // Lifts surfaces off one another. Where two faces of different colours lie in one plane the picture can't decide between them and flickers, so the smaller is moved out a little.
 //   node tools/settle.mjs [bundle ...]       settles site/data/<bundle>.bin as it stands; build.mjs does the same to everything it writes. Doing it twice changes nothing.
 import fs from 'node:fs'; import path from 'node:path'; import { MeshoptEncoder } from 'meshoptimizer'; import { MeshoptDecoder } from '../site/lib/meshopt_decoder.module.js'; await MeshoptDecoder.ready; await MeshoptEncoder.ready;
-const SKIP = /people|^room$|dogpack|^dogs$|^plants$|^test$|^ground$|^zz/;
+const SKIP = /people|^room$|^plants$|^test$|^ground$|^zz/;
 /** How far apart two faces must be: more for big things, which are seen from farther off, and for the coarser levels. */
 const gapFor = (r, lv) => Math.min(.03, Math.max(.0004, Math.min(.012, r * .0013)) * [1, 2.5, 5][lv]);
 /** parts: [{ F: floats, B: bytes, I: indices, pv }], all of one level. Returns how many faces were lifted; changes the parts. */

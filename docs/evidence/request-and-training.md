@@ -128,7 +128,7 @@ Real cable routes are longer than straight lines, so use the measured Azure figu
 | Persistent mode | Works alone for hours, sometimes over a day; up to 24 hours in the API (beta); uses substantially more tokens; switched on with the ∞ button in Codex `[primary]` https://learn.chatgpt.com/docs/whats-new/gpt-63-astra and https://developers.openai.com/api/docs/guides/persistent-reasoning |
 | Where in ChatGPT | In Work or Codex for eligible paid plans `[primary]` model picker page above |
 
-**A real precedent for the dog world.** An OpenAI developer post describes building *Afterlight*, a photorealistic browser game, with this model. It used Three.js, and Playwright to inspect the running game. The first playable link came 28 minutes after the first prompt, in persistent mode. Later fixes came from screenshots the author sent back. Some work ran on the author's own Mac, including a 41-minute lighting calculation on its CPU. `[primary]` https://developers.openai.com/blog/building-afterlight-with-astra
+**What it can build.** An OpenAI developer post describes building *Afterlight*, a photorealistic browser game, with this model. It used Three.js, and Playwright to inspect the running game. The first playable link came 28 minutes after the first prompt, in persistent mode. Later fixes came from screenshots the author sent back. Some work ran on the author's own Mac, including a 41-minute lighting calculation on its CPU. `[primary]` https://developers.openai.com/blog/building-afterlight-with-astra
 
 ### Energy and water
 
@@ -241,81 +241,9 @@ The model writes many attempts (inference), something scores them (often CPU pro
 
 ---
 
-## 5. Worked example: building a 3D dog world
+## 5. Worked example
 
-> **Illustrative. Not a record of a real job.** A person asks GPT-6.3 Astra to extend a small browser game with dogs to walk and play with. OpenAI has not published the internals behind any of these stages.
-
-### Assumptions
-
-| # | Assumption | Basis |
-|---|---|---|
-| 1 | Medium reasoning, Standard speed, 49 tokens/s throughout | Measured at max effort; range 34–68. ChatGPT may differ |
-| 2 | 10 tokens per line of code | `[assumption]` Rules of thumb are 7–10 https://prompt.16x.engineer/blog/code-to-tokens-conversion |
-| 3 | 200-token request + 600 lines of existing code + 2 pictures ≈ 9,700 tokens | Pictures 1,229 (1024×1024) and 2,280 (1600×1200), using OpenAI's rule as published for GPT-6 Astra https://developers.openai.com/api/docs/guides/images-vision |
-| 4 | 12,000 tokens of standing instructions, already cached | `[assumption]` |
-| 5 | 1,500 lines of new code | Middle of the requested 1,000–2,000 |
-| 6 | 13,800 hidden reasoning tokens | `[assumption]` within OpenAI's stated range. Independent tests at medium effort start answering after only 3.5 s, so a real job could think much less |
-| 7 | 8 model calls, 3 test runs of 30 s, 2 rounds of fixes | `[assumption]` OpenAI says a turn can reach about 30 calls |
-| 8 | Each test returns logs and two 1280×720 screenshots, about 3,000 tokens | 1,104 per screenshot, same rule |
-| 9 | 1.5 s per call for queueing, prompt reading and overhead | `[assumption]` |
-| 10 | Person in the eastern US, GPUs in Texas, test containers in the same region | `[assumption]` OpenAI has not said where this model runs |
-| 11 | The tests run on OpenAI's CPU servers | In the desktop app they can run on the person's own computer instead |
-
-### Stage by stage
-
-| Stage | Where | New tokens in | Hidden reasoning | Written | Time |
-|---|---|---|---|---|---|
-| 0. Send request and pictures | Device → edge → Texas | – | – | – | about 0.05–0.5 s, depending on upload speed |
-| 1. Read brief, plan, open files | GPUs, then CPU | 9,700 | 3,000 | 300 | about 71 s |
-| 2. Write the game, 1,500 lines | GPUs | 1,000 | 5,000 | 15,000 | **about 6 min 50 s** |
-| 3. Run page, take screenshots | GPUs, then **CPU sandbox** | 300 | 200 | 300 | about 42 s (30 s on CPU) |
-| 4. Look at pictures, first fixes | GPUs | 3,000 | 2,500 | 2,500 | about 1 min 45 s |
-| 5. Run again | CPU sandbox | 300 | 200 | 300 | about 42 s |
-| 6. Second fixes | GPUs | 3,000 | 2,000 | 1,500 | about 1 min 14 s |
-| 7. Run again | CPU sandbox | 300 | 200 | 300 | about 42 s |
-| 8. Final check and reply | GPUs → person | 3,000 | 700 | 400 | about 24 s |
-| **Total** | | **20,600** | **13,800** | **20,600** | **about 13½ minutes** |
-
-- **34,400 tokens generated.** Writing them takes about 11 min 40 s, the sandbox about 1 min 35 s, and overhead about 12 s.
-- **Range: about 9 to 21 minutes**, for 1,000–2,000 lines at 34–68 tokens/s.
-- OpenAI's *Afterlight* took 28 minutes to its first playable version, so this is a plausible order of size for a smaller game.
-- At low demand or in Fast mode it could be quicker; OpenAI does not publish Fast's speed for this model.
-
-### What the machines do
-
-- **Re-reading.** Each call starts from the whole conversation so far. About 365,000 tokens are re-read from cache, against 20,600 fresh ones. `[estimate]`
-- **Context used:** about 67,000 tokens at the end, around 6% of the window. `[estimate]`
-- **Cache size:** about 4.7 GB at DeepSeek-V3's 70 KB per token. `[estimate]` GPT-6.3 Astra's figure is unknown.
-- **Trips through the rack.** In a DeepSeek-style model with 58 expert layers and two exchanges each, one token needs 116 rack-wide exchanges. Each goes GPU → one switch → GPU. The job needs **about 4 million**, or about 2.2 million with speculative decoding at 1.8 times. `[estimate]` https://arxiv.org/abs/2505.09343
-- **Distance barely matters.** One east coast–Texas round trip is 35 ms, far below a thousandth of the wait.
-
-### Energy and water for the whole job
-
-**About 30 Wh, plausibly 15 to 90 Wh.** `[estimate]` Nobody has published this model's energy use.
-
-| Method | Result |
-|---|---|
-| Oviedo et al.: 3.91 Wh per 5,000 output tokens | 27 Wh (15–49 over their middle range) |
-| Couch's factors from Epoch's GPT-4o work, mid-range (200 in / 20 cached / 990 out, Wh per million) | 45 Wh |
-| Couch's highest factors (390 / 39 / 1,950) | 89 Wh |
-| Theoretical floor: DeepSeek at full throughput on GB200, 13,386 tokens/s per GPU | 1.3 Wh, not realistic for a fast flagship |
-
-Sources: https://arxiv.org/abs/2509.20241 , https://www.simonpcouch.com/blog/2026-01-20-cc-impact/ , https://lmsys.org/blog/2025-09-25-gb200-part-2/ (floor uses 132 kW per 72-GPU rack). The cached-token rate of one tenth of fresh input is Couch's pricing-based assumption.
-
-At 30 Wh, using the ratios in OpenAI's mean query:
-
-- Water at the data centre: about 10 mL, two teaspoons. Near zero at a closed-loop site.
-- Water at power stations: about 115 mL, or about 60 mL leaving out hydroelectric evaporation.
-- CO2e: about 15 g.
-- OpenAI's television comparison scales to about 23 minutes.
-
-**Caveats:** the method is ours. OpenAI's ratios are averages over all its models. Its paper does not say whether tool sandboxes are counted. Training is excluded. A persistent-mode job could use many times more.
-
-### One-line comparison
-
-An ordinary question (500 tokens in, 800 out) on GPT-6 Sol takes about 7 seconds at a measured 142 tokens/s and about 0.33 Wh if typical; the dog world writes about 43 times as many tokens, takes over 100 times as long and uses roughly 90 times the energy. `[estimate]` speed: https://artificialanalysis.ai/models/gpt-6-sol
-
----
+The tour's example is now a question about a genome: see `genome.md`. It uses the same method as the rest of this file: 49 tokens a second, 1.5 seconds of overhead for each call, and the energy of a long answer scaled from measurements of large models.
 
 ## 6. Contradictions and unknowns
 

@@ -1,4 +1,4 @@
-// Things shown by themselves in the dark: a rack that comes apart, one tray, one chip, the cold plate, a map, somebody's desk and the world of dogs.
+// Things shown by themselves in the dark: a rack that comes apart, one tray, one chip, the cold plate, a map, somebody's desk and their genome.
 // studioShow(name) puts one of them on; studioRun(name, ..., u) says how far along it is. Everything can be asked for at any moment, in any order.
 import * as THREE from 'three'; import { bundle, single, Herd, json } from './assets.js'; import { wire, U, LITE, plainShadow } from './light.js'; import { Flow, TONE } from './flow.js'; import { sin, cos, PI, TAU, max, min, abs, floor, hypot, clamp, lerp, smooth, rng } from './util.js';
 const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), soft = (n) => bundle(n).catch(() => null), V3 = THREE.Vector3;
@@ -72,14 +72,15 @@ export function studio(W) {
       if (m === 'send') { const l = arc(['columbus', 'dallas', 'site'], .16); X.len = len(l); X.send = F.add('send', l, { tone: 'power', w: .013, speed: .9, gap: .16, fill: .5, glow: 9, base: .3 }); } },
       run(m, u) { X.set(m); if (m === 'send') X.send.upto(X.len * smooth(.3, .86, u)); else { X.ms.on = smooth(.42, .5, u); X.ny.on = smooth(.72, .78, u); } } }; return X; });
 
-  // =================================================================== the desk and the dogs, each from its own file
-  const desk = scene('desk', async () => { const m = await import('./desk.js').catch((e) => (console.warn('no desk:', e.message), null)); if (!m) return { G: group('desk'), run() { } }; const K = await m.desk(W); S.add(K.group); return { G: K.group, K, tick: (dt) => K.tick?.(dt, W.t), run(mode, u) { K.run ? K.run(mode, u) : K.screen?.({ mode, u }); } }; });
-  const dogs = scene('dogs', async () => { const m = await import('./dogworld.js').catch((e) => (console.warn('no dogs:', e.message), null)); if (!m?.dogworld) return { G: group('dogs'), run() { } }; const D = await m.dogworld(W); S.add(D.group); return { G: D.group, D, tick: (dt) => D.tick?.(dt, W.t), run(mode, u) { D.run ? D.run(mode, u) : (D.stage?.(mode === 'grow' ? u : 1), D.bug?.(mode === 'bug' || (mode === 'fix' && u < .6))); } }; });
+  // =================================================================== the desk and the genome, each from its own file
+  const desk = scene('desk', async () => { const K = await (await import('./desk.js')).desk(W); S.add(K.group); return { G: K.group, K, run: (mode, u) => K.run(mode, u) }; });
+  const genome = scene('genome', async () => { const X = await (await import('./genome.js')).genome(W); S.add(X.group); return { G: X.group, X, floor: 1, wall: 1, ev: 1.5, run: (mode, u) => X.run(mode, u) }; });
 
-  const all = { rack, tray, chip, plate, map, desk, dogs };
+  const all = { rack, tray, chip, plate, map, desk, genome };
   W.studioShow = (name) => W.studioWait = (async () => { const X = name ? await all[name]() : null; if (now && now !== X) { now.off?.(); } for (const k in at) if (at[k].G) at[k].G.visible = at[k].G === X?.G; now = X; W.studioNow = name; floor_.visible = !!X?.floor; wall_.visible = !!X?.wall; W.studioEv = X?.ev ?? .7; if (W.zone === 'studio') g.mOut.uniforms.ad.value.w = W.studioEv; g.shFresh = true; g.snap = 4; })();
-  W.studioRun = (name, ...a) => { const X = now; if (!X) return; if (name === W.studioNow || name === 'map' || name === 'desk' || name === 'dogs') return X.run?.(...a); X[name]?.(...a); };
+  W.studioRun = (name, ...a) => { const X = now; if (!X) return; if (name === W.studioNow || name === 'map' || name === 'desk' || name === 'genome') return X.run?.(...a); X[name]?.(...a); };
   /** Fetch ahead of time, so that nothing has to be waited for. */
-  W.studioWarm = async (...n) => { for (const k of n) await all[k]().catch(() => { }); };
+  const done = new Set(); W.studioWarm = async (...n) => { for (const k of n) { if (done.has(k) || !all[k]) continue; done.add(k); const X = await all[k]().catch(() => null), G = X?.G; if (!G) continue; await new Promise(r => setTimeout(r, 60)); // its shaders, built in the background for the same kind of picture as they will be drawn into
+    const r = g.r, was = r.getRenderTarget(), env = g.scene.environment; r.setRenderTarget(g.gb); g.scene.environment = W.studioEnv; const p = r.compileAsync(G, g.cam, g.scene); g.scene.environment = env; r.setRenderTarget(was); await p.catch(() => { }); } };
   W.studioFloor = () => now?.floor ? { y: 0, k: 1, lod: 5 } : null; return W;
 }

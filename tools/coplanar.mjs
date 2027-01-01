@@ -1,7 +1,7 @@
 // Surfaces of different kinds that lie in the same place, and so flicker:  node tools/coplanar.mjs [least cm2, 20] [closer than mm, .6] [bundle ...]
 import fs from 'node:fs'; import { MeshoptDecoder } from '../site/lib/meshopt_decoder.module.js'; await MeshoptDecoder.ready; const [least = 20, mm = .6, ...only] = process.argv.slice(2), TOL = mm / 1000, R = new URL('../site/data/', import.meta.url).pathname, rows = [];
 const hex = (c, i) => '#' + [0, 1, 2].map(k => c[i + k].toString(16).padStart(2, '0')).join('');
-for (const f of fs.readdirSync(R).filter(f => f.endsWith('.bin') && !/people|room\.bin|dogpack|test|zz/.test(f) && (!only.length || only.includes(f.slice(0, -4))))) {
+for (const f of fs.readdirSync(R).filter(f => f.endsWith('.bin') && !/people|room\.bin|test|zz/.test(f) && (!only.length || only.includes(f.slice(0, -4))))) {
   const fb = fs.readFileSync(R + f), b = fb.buffer.slice(fb.byteOffset, fb.byteOffset + fb.length), n = new DataView(b).getUint32(0, true); let H; try { H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); } catch { continue; } if (!H.models) continue; const at = 4 + n;
   for (const [m, M] of Object.entries(H.models)) for (const lv of [0, 1, 2]) { const T = [], G = new Map(); let id = 0;
     for (const [p, L] of Object.entries(M.parts)) { const d = L[lv]; if (!d) continue; if (M.pivots?.[p] && lv) continue; const v = new Uint8Array(d.n * 32), ix = new Uint8Array(d.i * 4); MeshoptDecoder.decodeVertexBuffer(v, d.n, 32, new Uint8Array(b, at + d.V[0], d.V[1])); MeshoptDecoder.decodeIndexBuffer(ix, d.i, 4, new Uint8Array(b, at + d.I[0], d.I[1])); const F = new Float32Array(v.buffer), I = new Uint32Array(ix.buffer), pv = M.pivots?.[p] ?? [0, 0, 0];

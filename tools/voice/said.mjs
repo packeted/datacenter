@@ -1,8 +1,8 @@
 // What the recordings say against what was written, word by word. Works offline: HEAR is a small program that writes down speech.
 //   HEAR=~/Movies/northamptonshire-voices/tools/hearit node tools/voice/said.mjs [least share of differing words to show, .0]
-import fs from 'node:fs'; import path from 'node:path'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util'; import { TAKES, spoken } from './lines.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util'; import { SHOTS, spoken } from './lines.mjs';
 const R = path.resolve(import.meta.dirname, '../..'), run = promisify(execFile), T = fs.mkdtempSync((process.env.CLAUDE_JOB_DIR ?? '/tmp') + '/tmp/said-'), HEAR = process.env.HEAR, W = {}, least = +(process.argv[2] ?? 0);
-for (const t of TAKES) for (const q of t.q) { const id = `${q.c}-${q.s}`; W[id] = spoken(q).replace(/\[[^\]]*\]/g, ' '); fs.copyFileSync(`${R}/site/voice/${q.c}/${q.s}.m4a`, `${T}/${id}.m4a`); }
+const ONLY = process.env.ONLY?.split(','); for (const q of SHOTS.filter(q => !ONLY || ONLY.includes(q.c))) { const id = `${q.c}-${q.s}`; W[id] = spoken(q).replace(/\[[^\]]*\]/g, ' '); fs.copyFileSync(`${R}/site/voice/${q.c}/${q.s}.m4a`, `${T}/${id}.m4a`); }
 const ids = Object.keys(W), parts = Array.from({ length: 4 }, (_, k) => ids.filter((_, i) => i % 4 === k)), out = (await Promise.all(parts.map(p => run(HEAR, ['en-US', ...p.map(id => `${T}/${id}.m4a`)], { maxBuffer: 1e8 })))).map(r => r.stdout).join('');
 const ONE = Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((w, i) => [w, i])); 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w, i) => ONE[w] = 20 + i * 10);
 /** Words with every number as figures, so that "two hundred and sixteen" and "216" are the same. */

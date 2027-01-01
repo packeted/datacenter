@@ -2,7 +2,7 @@
 
 **Inside a frontier AI data center.** A 3D world you can walk around in, from the power lines on the horizon down to a single chip. It runs in the browser at [stored.net](https://stored.net).
 
-Take the tour, in sixteen chapters with a guide. Or explore by yourself: walk up to a machine and read what it does, and click the name of the place you're in to jump somewhere else.
+Take the tour, in seventeen chapters with a guide. Or explore by yourself: walk up to a machine and read what it does, and click the name of the place you're in to jump somewhere else.
 
 The campus, "Mesquite Flat", is invented. Its size, layout, machines and numbers come from real ones, above all the Stargate campus at Abilene, Texas. `docs/NUMBERS.md` says where every number comes from, and which ones we worked out ourselves. If you find a mistake, please open an issue.
 
@@ -38,7 +38,7 @@ The campus, "Mesquite Flat", is invented. Its size, layout, machines and numbers
 
 ## The narration
 
-The words are in `site/js/story/`. `tools/voice/record.mjs` records them with ElevenLabs, which costs credits, and keeps the takes in `assets/voice` (not in the repository). `tools/voice/cut.mjs` turns the takes into what the page plays, and `tools/voice/said.mjs` checks what was said against what was written. If you change a spoken line, that line has to be recorded again.
+The words are in `site/js/story/`. `tools/voice/record.mjs` records them with ElevenLabs, which costs credits, and keeps the takes in `assets/voice` (not in the repository). If a take comes without timings, `tools/voice/align.mjs` works them out (on a Mac, with `tools/voice/words.swift` built to `work/words`). `tools/voice/cut.mjs` turns the takes into what the page plays, and `tools/voice/said.mjs` checks what was said against what was written. If you change a spoken line, that line has to be recorded again.
 
 ## License
 
