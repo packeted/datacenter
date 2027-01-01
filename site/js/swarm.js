@@ -15,7 +15,7 @@ export function swarm(W) {
     if(uM>.5&&uM<1.5){float q=hs(id*17.);c=mix(vec3(0.),vec3(1.,.72,.34)*(.75+.25*sin(T*1.3+vQ.z*40.)),smoothstep(0.,.08,uU*1.15-(vB/8.*.8+q*.16)));}
     if(uM>1.5&&uM<2.5){float q=hs(floor(T*.9+vQ.z*3.)*.37+vQ.z*13.);c=(.35+.65*q)*mix(mix(vec3(1.,.5,.2),vec3(.5,.85,1.),hs(vQ.z*5.3)),vec3(.8,1.,.5),hs(vQ.z*9.1)*.6);}
     if(uBad.x>=0.&&abs(vB-uBad.x)<.5&&abs(vQ.x-uBad.y)<.5){float r=abs(vQ.y*128.-uBad.z);if(r<.6)c=vec3(2.4,.08,.04)*(.55+.45*sin(T*8.));else if(uBad.w>0.)c*=1.-.85*uBad.w;}
-    totalEmissiveRadiance=c*uDim[b]*3.4/(1.+.0006*vD);}` }, u);
+    totalEmissiveRadiance=c*uDim[b]*6./(1.+.0006*vD);}` }, u);
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.visible = false; W.out.root.add(o); let mode = null, t = 0; const J = u.uJob.value, D = u.uDim.value, want = new Float32Array(8), wd = new Float32Array(8).fill(1), set = (j, d = 1) => { for (let i = 0; i < 8; i++) { want[i] = typeof j === 'function' ? j(i) : j; wd[i] = typeof d === 'function' ? d(i) : d; } };
   W.ticks.add((dt) => { if (!o.visible) return; const k = min(1, dt * 1.6); for (let i = 0; i < 8; i++) { J[i] += (want[i] - J[i]) * k; D[i] += (wd[i] - D[i]) * k; } const sp = mode === 'step' ? 1 / 5.2 : mode === 'fail' ? (u.uBad.value.w > .5 ? 0 : 1 / 4) : 1 / 3.4; u.uSt.value = (u.uSt.value + dt * sp) % 1; if (mode === 'fail') { t += dt; u.uBad.value.set(0, 0, 44, t > 3.2 && t < 6.5 ? 1 : 0); if (t > 7.4) u.uBad.value.x = t < 9 ? 0 : -1; } if (mode === 'swap') { set((i) => (i + floor(W.t / 3.2)) % 8 < 5 ? 1 : 0); } });
   /** What the campus is doing. null takes the lights away. */
