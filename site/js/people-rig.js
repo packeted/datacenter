@@ -5,7 +5,7 @@ export const wrap = (a) => a - PI * 2 * Math.round(a / (PI * 2));
 /** Bones in order, parents first (the same order as in people.json). */
 const side = (s) => [`${s}_Clavicle`, `${s}_UpperArm`, `${s}_Forearm`, `${s}_Hand`, ...[0, 1, 2, 3, 4].flatMap((f) => [`${s}_Finger${f}`, `${s}_Finger${f}1`, `${s}_Finger${f}2`])], leg = (s) => [`${s}_Thigh`, `${s}_Calf`, `${s}_Foot`, `${s}_Toe0`];
 export const BONES = ['Root', 'Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LEye', 'REye', ...side('L'), ...side('R'), ...leg('L'), ...leg('R')], N = BONES.length, BI = Object.fromEntries(BONES.map((b, i) => [b, i]));
-const { Spine1, Spine2, Neck, Head, LEye, REye } = BI, ARM = { l: BI.L_Clavicle, r: BI.R_Clavicle }, LEG = [BI.L_Thigh, BI.R_Thigh];
+const { Spine1, Spine2, Neck, Head, LEye, REye } = BI, ARM = { l: BI.L_Clavicle, r: BI.R_Clavicle }, LEG = [BI.L_Thigh, BI.R_Thigh]; export { LEG };
 
 // ---- turns as four numbers in a long list ----
 const mul = (o, k, a, i, b, j) => { const x = a[i], y = a[i + 1], z = a[i + 2], w = a[i + 3], X = b[j], Y = b[j + 1], Z = b[j + 2], W = b[j + 3]; o[k] = w * X + x * W + y * Z - z * Y; o[k + 1] = w * Y - x * Z + y * W + z * X; o[k + 2] = w * Z + x * Y - y * X + z * W; o[k + 3] = w * W - x * X - y * Y - z * Z; };

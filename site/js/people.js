@@ -1,6 +1,6 @@
 // The people: the guide and the staff. const P = await people(gfx); const g = await P.make('guide'); g.place(x, y, z, yaw); ... P.update(dt) in every frame.
 // How it all fits together, the names of the movements and the licence of the figures: docs/PEOPLE.md.
-import * as THREE from 'three'; import { MeshoptDecoder } from '../lib/meshopt_decoder.module.js'; import { bytes, json, texture } from './assets.js'; import { Rig, moves, wrap, N } from './people-rig.js'; import { personSkin, personShadow, NB } from './people-skin.js'; import { sin, cos, PI, hypot, abs, min, max, exp, atan2, clamp, lerp, smooth, sign } from './util.js';
+import * as THREE from 'three'; import { MeshoptDecoder } from '../lib/meshopt_decoder.module.js'; import { bytes, json, texture } from './assets.js'; import { Rig, moves, wrap, N, LEG } from './people-rig.js'; import { U } from './light.js'; import { personSkin, personShadow, NB } from './people-skin.js'; import { sin, cos, PI, hypot, abs, min, max, exp, atan2, clamp, lerp, smooth, sign } from './util.js';
 const V3 = THREE.Vector3, arr = (p) => p == null ? null : p.isVector3 ? [p.x, p.y, p.z] : p; export const now = () => performance.now() / 1000;
 const UPPER = new Float32Array(N).map((_, b) => b < 2 ? 0 : b === 2 ? .15 : b === 3 ? .5 : b < 47 ? 1 : 0); // how far a gesture made while walking goes down the body
 const WEAR = { hat: 'hat', vest: 'vest', glasses: 'glasses', badge: 'badge' };
@@ -24,7 +24,9 @@ export async function people(gfx) {
     /** A new person. id: a name from people.json. o: { scale, wear } */
     async make(id, o = {}) { const k = await kit(id), c = await bank(k.sex), G = Object.keys(k.gear).length ? await gearSkin() : null; await bank(k.sex); const p = new Person(gfx, info, k, c, G, { ...info.figures[id], id, ...o }); all.add(p); gfx.scene.add(p.group); return p; },
     remove(p) { all.delete(p); p.dispose(); },
-    update(dt) { for (const p of all) p.update(dt); },
+    update(dt) { for (const p of all) p.update(dt); this.tread(); },
+    /** Tell the floors where the nearest feet are, so that each shoe darkens the ground it stands on. */
+    tread() { const e = gfx.eye, F = U.uFeet.value, K = U.uFeetK.value, near = [...all].filter(p => p.group.visible).map(p => [p, hypot(e[0] - p.rig.x, e[1] - p.rig.y - 1, e[2] - p.rig.z)]).filter(q => q[1] < 30).sort((a, b) => a[1] - b[1]); for (let i = 0; i < 8; i++) { const q = near[i >> 1]; if (!q) { K[i] = 0; continue; } const r = q[0].rig, a = r.at(LEG[i & 1] + 2), t = r.at(LEG[i & 1] + 3), up = max(0, min(a[1] - .1, t[1] - .025) - r.y); F[i].set(a[0], a[2], t[0], t[2]); K[i] = clamp(1 - up / .14) * clamp((30 - q[1]) / 6); } },
   }; return P;
 }
 

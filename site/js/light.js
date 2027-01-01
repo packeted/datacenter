@@ -7,7 +7,7 @@ export const U = {
   uV0: v(null), uV1: v(null), uV2: v(null), uVo: v(new V3), uVs: v(new V3(1, 1, 1)), uVk: v(0), uVt: v(new V3(1, 1, 1)), uVx: v([new THREE.Vector4(55.5, -42.8, 300, 19), new THREE.Vector4(23.9, -42.8, 55.5, -18.6), new THREE.Vector4(-60, -200, 11.2, -48.2), new THREE.Vector4(90.93, -200, 300, 200)]), // places inside the box that are really out of doors
   // the room's light: origin, 1/size, strength, tint
   uPr: v(null), uPrP: v(new V3), uPr0: v(new V3), uPr1: v(new V3), uPrK: v(0), // the mirror picture of a room: where it was taken, the box it shows, strength
-  uMir: v(null), uMirK: v(new V4(0, 0, 0, 0)), uPx: v(new V2), // the floor's own reflection: height of the floor, strength, roughest lod
+  uMir: v(null), uMirK: v(new V4(0, 0, 0, 0)), uFeet: v(Array.from({ length: 8 }, () => new V4)), uFeetK: v(new Float32Array(8)), uPx: v(new V2), // the floor's own reflection: height of the floor, strength, roughest lod
   uTa: v(null), uTn: v(null), uTl: v(null), uAct: v(null), uLm: v(null), uLmB: v(new V4(0, 0, 1, 1)), uNt: v(0), uActN: v(new V2(1, 1)), uPulse: v(new V4(0, 0, 0, 0)), uGhost: v(0), uCut: v(new V4(95, 9, 168, 0)), uLit: v(1), uInv: v(new M4),
 };
 export const LITE = globalThis.matchMedia?.('(pointer:coarse)').matches ?? false; const TAPS = LITE ? 6 : 10;
@@ -33,7 +33,7 @@ vec3 roomLight(vec3 w,vec3 n){vec3 q=(w+n*.22-uVo)*uVs;return vec3(sh1(texture(u
 const FRAG = `
 layout(location=1) out highp vec4 gN;layout(location=2) out lowp vec4 gA;layout(location=3) out mediump vec2 gV;
 varying vec3 vW;uniform vec3 uSunV,uSunCol,uBounce,uSunW,uCamW;uniform float uEnvK,uTime,uGhost,uLit,uNt;uniform vec4 uCut,uLmB;uniform sampler2D uLm;
-uniform samplerCube uPr;uniform vec3 uPrP,uPr0,uPr1;uniform float uPrK;uniform sampler2D uMir;uniform vec4 uMirK;uniform vec2 uPx;
+uniform samplerCube uPr;uniform vec3 uPrP,uPr0,uPr1;uniform float uPrK;uniform sampler2D uMir;uniform vec4 uMirK,uFeet[8];uniform float uFeetK[8];uniform vec2 uPx;
 float gTrans=0.,gAO=1.,gIn=0.;
 vec3 boxed(vec3 w,vec3 d){vec3 a=(uPr1-w)/d,b=(uPr0-w)/d,m=max(a,b);float t=min(min(m.x,m.y),m.z);return w+d*max(t,0.)-uPrP;}
 float rnd1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -48,13 +48,13 @@ export function wire(m, parts = {}, uni = {}) {
       .replace('#include <normal_fragment_maps>', (parts.norm || '') + `
         {vec3 dx=dFdx(normal),dy=dFdy(normal);float va=min(.18,.35*(dot(dx,dx)+dot(dy,dy)));roughnessFactor=sqrt(min(1.,roughnessFactor*roughnessFactor+va));}`).replace('#include <emissivemap_fragment>', parts.emit || '')
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
-        vec3 wN=inverseTransformDirection(normal,viewMatrix);gIn=inRoom(vW);float nl=dot(normal,uSunV);float sh=0.;if(nl>-.35&&uSunCol.g>0.)sh=sunShade(vW,inverseTransformDirection(nonPerturbedNormal,viewMatrix),clamp(nl,0.,1.));
+        vec3 wN=inverseTransformDirection(normal,viewMatrix);gIn=inRoom(vW);if(wN.y>.9&&abs(vW.y)<.06)for(int i=0;i<8;i++)if(uFeetK[i]>.01){vec2 fa=uFeet[i].xy,fb=uFeet[i].zw-fa,fp=vW.xz-fa;float fd=length(fp-fb*clamp(dot(fp,fb)/max(dot(fb,fb),1e-5),-.3,1.35));gAO*=1.-uFeetK[i]*(.6*exp(-fd*fd*300.)+.24*exp(-fd*fd*16.));}float nl=dot(normal,uSunV);float sh=0.;if(nl>-.35&&uSunCol.g>0.)sh=sunShade(vW,inverseTransformDirection(nonPerturbedNormal,viewMatrix),clamp(nl,0.,1.));
         {IncidentLight d2;d2.direction=uSunV;d2.color=uSunCol*sh;d2.visible=true;RE_Direct(d2,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
          if(gTrans>0.)reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*sh*gTrans*(.35*max(0.,-nl)+.12*max(0.,.6+nl))*.3183;}`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
         if(gIn>0.){vec3 e=roomLight(vW,wN);iblIrradiance=e*gAO;float l=dot(e,vec3(.3,.6,.1));radiance*=0.;if(uPrK>0.){vec3 rv=reflect(-geometryViewDir,normal);rv=normalize(mix(rv,normal,pow4(material.roughness)));vec3 rd=inverseTransformDirection(rv,viewMatrix);rd=normalize(boxed(vW+wN*.02,rd+vec3(1e-5)));radiance=textureLod(uPr,envMapRotation*rd,roughnessToMip(material.roughness)).rgb*uPrK*mix(gAO,1.,.4);}else radiance=e*.3183*gAO;}
         else{iblIrradiance*=gAO*uEnvK;iblIrradiance+=uBounce*(.6-.4*wN.y)*gAO*3.1416;if(uNt>0.){vec3 lm=texture(uLm,(vW.xz+wN.xz*.8-uLmB.xy)*uLmB.zw).rgb;iblIrradiance+=lm*lm*smoothstep(9.6,4.6,vW.y)*(.22+.78*max(wN.y,0.)+.3*(1.-abs(wN.y)))*uNt*13.*gAO;}radiance*=gAO*uEnvK;}
-        if(uMirK.y>0.&&wN.y>.9&&abs(vW.y-uMirK.x)<.02){vec2 q=gl_FragCoord.xy*uPx+(wN.xz)*.06*vec2(1.,1.);float lod=clamp(roughnessFactor*uMirK.z-.4,0.,6.);radiance=textureLod(uMir,vec2(q.x,1.-q.y),lod).rgb*uMirK.y;}`)
+        if(uMirK.y>0.&&wN.y>.9&&abs(vW.y-uMirK.x)<.02){vec2 q=gl_FragCoord.xy*uPx+(wN.xz)*.06*vec2(1.,1.);float lod=clamp(roughnessFactor*uMirK.z-.4,.5,6.);vec2 mt=exp2(lod)*vec2(1.1,2.6)/vec2(textureSize(uMir,0));float ma=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy+uMirK.w,vec2(.06711056,.00583715))));vec3 ms=vec3(0);for(int i=0;i<7;i++){float fi=float(i);float mr=sqrt((fi+.5)/7.);ma+=2.39996;ms+=min(textureLod(uMir,vec2(q.x,1.-q.y)+mt*mr*vec2(cos(ma),sin(ma)),lod).rgb,vec3(60.));}radiance=ms/7.*uMirK.y;}`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         vec3 amb=reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular;float lt=dot(outgoingLight,vec3(.3,.6,.1));gl_FragColor=vec4(min(max(outgoingLight,0.),vec3(400.)),clamp(dot(amb,vec3(.3,.6,.1))/max(lt,1e-4),0.,1.));gN=vec4(normal,(uMirK.y>0.&&wN.y>.9&&abs(vW.y-uMirK.x)<.02)?1.:roughnessFactor);gA=vec4(sqrt(clamp(diffuseColor.rgb,0.,1.)),metalnessFactor*.49+(gTrans>0.?.501:0.));gV=vec2(0.);`)
       .replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', '').replace('#include <premultiplied_alpha_fragment>', '').replace('#include <dithering_fragment>', '');
