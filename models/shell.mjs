@@ -1,6 +1,6 @@
 // The inside of building 1's rooms: floors, walls, roof steel, columns, lamps. World coordinates: nothing here is moved when it is placed.
 // Finishes follow the photographs described in physical_form.md (polished grey slab, white linings, square grey columns, dark open roof deck, LED strips). The rooms themselves are worked out.
-import { M, G, box, block, plane, slab, rect, label, join, row, steel, bar, cyl, louvre, model, rng, Q, PI, floor, abs } from '../tools/kit.mjs'; import { B, ROOMS as R, DOORS as D, HALL as H, racks } from '../site/js/plan.js';
+import { M, G, box, block, plane, slab, rect, label, join, row, steel, bar, cyl, louvre, model, rng, Q, PI, floor, abs, round } from '../tools/kit.mjs'; import { B, ROOMS as R, DOORS as D, HALL as H, racks } from '../site/js/plan.js';
 const WHT = M('paint', '#dfe1e1', { r: .62 }), OFF = M('paint', '#cfd3d4', { r: .6 }), CHA = M('paint', '#3a3f44', { r: .55 }), FLR = M('polished', '#9b9d9e', { r: .2 }), EPX = M('polished', '#b4b8ba', { r: .26 }), TIL = M('tile', '#b9b6af', { r: .25 }), DECK = M('rib', '#3d4145', { r: .7, m: 0 }), JST = M('paint', '#5b6166', { r: .6 }), COL = M('paint', '#8b9196', { r: .5 }), SKT = M('plastic', '#33373b', { r: .6 }), CEI = M('tile', '#e3e4e2', { r: .9, t: .5 }), WOOD = M('wood', '#a87850', { r: .5 }), YEL = M('plain', '#e0b020', { r: .5 }), BLU = M('plain', '#2c6fa8', { r: .5 }), STL = M('galv', '#aeb4b8'), FRM = M('paint', '#2b2f33', { r: .4 }), GYP = M('paint', '#e6e6e2', { r: .8 });
 const LED = (e) => M('plain', '#fffaf0', { e });
 /** The four walls of a room, each a sheet with its openings cut out. */
@@ -13,7 +13,7 @@ function walls(name, m, o = {}) {
   } return g;
 }
 /** A frame round an opening, as deep as the wall. */
-function frame(q, m = FRM, d = .36) { const [x, z, w, h, s, y0 = 0] = q, f = join(box(.07, h, d, m).at(-w / 2 - .015, y0 + h / 2, 0), box(.07, h, d, m).at(w / 2 + .015, y0 + h / 2, 0), box(w + .1, .07, d, m).at(0, y0 + h + .015, 0), y0 && box(w + .1, .06, d, m).at(0, y0 - .01, 0)); return f.ry(s === 'x' ? 0 : PI / 2).at(x, 0, z); }
+function frame(q, m = FRM, d = .36) { const [x, z, w, h, s, y0 = 0] = q, f = join(box(.07, h, d, m).at(-w / 2 - .015, y0 + h / 2, 0), box(.07, h, d, m).at(w / 2 + .015, y0 + h / 2, 0), box(w + .1, .07, d, m).at(0, y0 + h + .015, 0), y0 && box(w + .1, .06, d, m).at(0, y0 - .01, 0), y0 && w > 4 && row(round(w / 2) - 1, i => box(.05, h, .09, m).at(-w / 2 + w * (i + 1) / round(w / 2), y0 + h / 2, 0)) /* mullions between the panes */); return f.ry(s === 'x' ? 0 : PI / 2).at(x, 0, z); }
 const flr = (n, m, cut = 3) => { const [x0, z0, x1, z1] = R[n]; return plane(x1 - x0 + .32, z1 - z0 + .32, m, { flat: 1, cut }).at((x0 + x1) / 2, 0, (z0 + z1) / 2); }, top = (n, m, y) => { const [x0, z0, x1, z1, h] = R[n]; return plane(x1 - x0 + .2, z1 - z0 + .2, m, { cut: 3 }).rx(PI / 2).at((x0 + x1) / 2, y ?? h, (z0 + z1) / 2); };
 /** Ceiling lamps: [x, y, z, width along x, depth along z, glow]. The light baker reads this list. */
 export const LAMPS = (() => { const o = []; const H0 = H.xc; const add = (...a) => o.push(a);

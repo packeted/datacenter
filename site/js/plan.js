@@ -63,7 +63,7 @@ export const ROOMS = {
 export const LIGHTBOX = [5.8, -.1, -113, 91.2, 7.1, 18.8]; // x0 y0 z0 x1 y1 z1
 /** Openings between rooms: [x, z, width, height, along, sill]. along 'x' means the wall runs along x. */
 export const DOORS = {
-  portal1: [40.45, -3.2, 1.5, 2.5, 'z'], portal2: [40.45, 3.2, 1.5, 2.5, 'z'], inner: [33.35, 0, 1.8, 2.4, 'z'], opsWin: [27.4, 1.95, 9, 1.5, 'x', .95], opsDoor: [22.6, 1.95, 1.05, 2.2, 'x'], turnA: [21.45, 0, 3.4, 3.1, 'z'], meetWin: [17.45, -30, 9, 1.6, 'z', .9], meetDoor: [17.45, -23, 1.05, 2.2, 'z'],
+  portal1: [40.45, -3.2, 1.5, 2.5, 'z'], portal2: [40.45, 3.2, 1.5, 2.5, 'z'], inner: [33.35, 0, 1.8, 2.4, 'z'], opsWin: [28.2, 1.95, 8, 1.5, 'x', .95], opsDoor: [22.6, 1.95, 1.05, 2.2, 'x'], turnA: [21.45, 0, 3.4, 3.1, 'z'], meetWin: [17.45, -30, 9, 1.6, 'z', .9], meetDoor: [17.45, -23, 1.05, 2.2, 'z'],
   toB: [19.45, -42.9, 3.5, 3.1, 'x'], hall: [HALL.xc, -46.95, 2.6, 2.7, 'x'], gallery: [21, -46.95, 2.6, 2.7, 'x'], battery: [63, -46.95, 1.9, 2.5, 'x'], elec: [80, -46.95, 2.6, 2.7, 'x'], galHall: [31.35, -109, 1.9, 2.5, 'z'], batElec: [69.75, -60, 1.9, 2.5, 'z'], glass: [55.3, 0, 21.8, 5.8, 'z', .05],
   ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['fan' + i, [31.35, -51.4 - i * 5.9, 4.3, 4, 'z', .1]])),
 };
