@@ -28,6 +28,9 @@ The campus, "Mesquite Flat", is invented. Its size, layout, machines and numbers
     node tools/walktest.mjs route       # also: low, tall, walls, wander
     node tools/playtest.mjs             # plays every chapter through
     node tools/packtest.mjs             # the packed files match the originals
+    node tools/flick.mjs                # flicker in every scene: dots per thousand, standing still and moving
+    node tools/coplanar.mjs             # surfaces that lie in one plane and would flicker
+    node tools/voice/joins.mjs          # the silence between one line and the next
     node tools/distcheck.mjs full       # also: phone, wide
 
 ## The narration

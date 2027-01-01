@@ -36,3 +36,7 @@ Common faults: things that float or sink into each other, parts with nothing hol
 ## Manners
 
 Several people work here at once. Change only your own `models/*.mjs` files (and add `docs/models-<bundle>.md` with a list of your models, their sizes, parts, pivots and connection points). Do not change `tools/` or `site/js/`; if the kit lacks something, write a helper in your own file and mention it in your report. Do not run git commands. Do not stop other people's servers or browsers.
+
+## Nothing may lie in the same plane
+
+Two faces of different colours at the same depth flicker, because the picture can't decide which is in front. `tools/build.mjs` therefore ends by calling `tools/settle.mjs`, which finds such faces in every model and level of detail and moves the smaller one out by 0.4 to 30 mm, depending on the size of the model. `node tools/coplanar.mjs` lists what is left, and `node tools/flick.mjs` measures the picture itself. Things laid out in the page (roads, land, markings) are not covered by this: keep them apart by hand. `cam.near` in `site/js/main.js` is kept as far out as each view allows, because that is what decides how finely depth can be told apart.

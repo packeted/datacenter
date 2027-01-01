@@ -14,4 +14,5 @@ for (const t of TAKES) {
   }));
 }
 fs.rmSync(OUT + '/stand-in', { force: true }); if (/draft/.test(process.env.TAKES ?? '')) fs.writeFileSync(OUT + '/stand-in', 'Spoken by the computer. Not for publishing.'); const order = Object.fromEntries(TAKES.flatMap(t => t.q).filter(q => talk[q.id]).map(q => [q.id, talk[q.id]])); fs.writeFileSync(R + '/site/data/voice.json', JSON.stringify(order)); for (const [c, m] of Object.entries(mouths)) fs.writeFileSync(`${OUT}/${c}.json`, JSON.stringify(m)); fs.rmSync(tmp, { recursive: true });
+execFileSync('node', [R + '/tools/voice/joins.mjs', 'save']); // where speech is first and last heard: the tour times its pauses by it
 const secs = Object.values(order).reduce((s, v) => s + v.secs, 0); console.log(`${Object.keys(order).length} shots, ${(secs / 60).toFixed(1)} minutes of speech.${miss.length ? ' Not recorded yet: ' + miss.join(' ') : ''}`);

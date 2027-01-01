@@ -1,7 +1,7 @@
 // Walking about by yourself: keys, mouse or touch. Walls stop you; low things can be jumped (space, or a quick tap on the right side).
 import * as THREE from 'three'; import { B, CAMPUS, ROOMS as R, DOORS as D, racks, HALL, outline } from './plan.js'; import { height } from './land.js'; import { clamp, sin, cos, abs, min, max, hypot, floor, PI, exp } from './util.js'; import { ui } from './ui.js';
 const EYE = 1.68, RAD = .3, CELL = 12, JUMP = 1.45, HOP = .5, TUCK = .3, PULL = 12.5, inside = (r, x, z, m = 0) => x > r[0] + m && x < r[2] - m && z > r[1] + m && z < r[3] - m;
-const ROOM = Object.values(R), GAP = Object.entries(D).filter(([k, q]) => !q[5] || k === 'glass').map(([k, [x, z, w, , s]]) => s === 'x' ? [x - w / 2, z - .55, x + w / 2, z + .55] : [x - .55, z - w / 2, x + .55, z + w / 2]); GAP.push([55, -1.6, 56.2, 1.6]);
+const ROOM = Object.values(R), GAP = Object.entries(D).filter(([, q]) => !q[5]).map(([k, [x, z, w, , s]]) => s === 'x' ? [x - w / 2, z - .55, x + w / 2, z + .55] : [x - .55, z - w / 2, x + .55, z + w / 2]); GAP.push([54.9, -.9, 56.2, .9]); // the front doors
 /** Which buildings' walls a point lies within (1 m walls count as solid). */
 const poly = outline; const inPoly = (x, z) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [d, e] = poly[j]; if (b > z !== e > z && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 export const inBuilding1 = (x, z, m = 0) => inPoly(x, z) || (m && [[m, 0], [-m, 0], [0, m], [0, -m]].some(([a, b]) => inPoly(x + a, z + b)));
