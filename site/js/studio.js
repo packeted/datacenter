@@ -13,6 +13,7 @@ const matt = (c, r = .6, m = 0) => wire(new THREE.MeshStandardMaterial({ color: 
 export function studio(W) {
   const S = W.studio, g = W.g, at = {}, flows = new Flow(g), want = new Map(); S.add(flows.root); let now = null, tick = 0; W.studioWait = Promise.resolve();
   const floor_ = new THREE.Mesh(new THREE.CircleGeometry(9, 96).rotateX(-PI / 2), wire(new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: .34 }), { key: 'stfl', nocut: 1, surf: 'diffuseColor.rgb*=1.-smoothstep(3.,8.5,length(vW.xz));' })); S.add(floor_); floor_.visible = false;
+  const wall_ = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 8.6, 9, 96, 1, true).translate(0, 4.5, 0), wire(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: THREE.BackSide }), { key: 'stwl', nocut: 1, surf: '{float y=vW.y;diffuseColor.rgb=vec3(.030,.037,.050)*exp(-y*y*.07)*smoothstep(-.2,1.2,y);}' })); S.add(wall_); wall_.visible = false; // a faint glow behind tall dark things, so that their edges show
   /** Lines that stay as long as somebody asks for them in every frame. */
   const hold = (n, make) => { if (!flows.get(n)) make(n); want.set(n, tick); return flows.get(n); };
   W.ticks.add((dt) => { if (W.zone !== 'studio') return; flows.tick(dt); tick++; for (const [n, t] of want) if (tick - t > 3) { flows.drop(n); want.delete(n); } now?.tick?.(dt, W.t); });
@@ -24,7 +25,7 @@ export function studio(W) {
     for (const m of ['frame', 'manifolds', 'busbar', 'hoses', 'whips', 'mgmtswitch', 'blanks', 'bezel', 'cables', 'spine', 'ladder', 'rearfins']) open.add(P[m] = one(R, m)); for (const n of SHELF) open.add(one(R, 'powershelf', (n - SHELF[0]) * RU));
     const M = (n, z = 0) => new THREE.Matrix4().makeTranslation(0, ty(n), ZT + z), herd = (m, L) => T?.has(m) ? new Herd(g, T, m, L.map(n => M(n)), { group: open, shadow: 2, lod: LITE ? [.9, 4, 60] : [1.7, 7, 60] }) : null, H = { c: herd('compute', COMPUTE), s: herd('switch', SWITCH) }; const out = row(18, () => 0); if (H.c) H.c.turn = { lid: (i) => out[i] > .3 && now?.bare ? LIDOFF : ONE };
     const ONE = new THREE.Matrix4(), LIDOFF = new THREE.Matrix4().makeTranslation(0, -60, 0), slide = (i, z) => { if (!H.c || out[i] === z) return; out[i] = z; H.c.at[i] = M(COMPUTE[i], z); H.c.C[i] = H.c.sp.center.clone().applyMatrix4(H.c.at[i]); g.shFresh = true; };
-    const X = { G, floor: 1, ev: 1.15, bare: 0, run(u) {
+    const X = { G, floor: 1, wall: 1, ev: 1.7, bare: 0, run(u) {
       const ex = u > .2, a = smooth(.2, .3, u) * (1 - smooth(.35, .41, u)), back = smooth(.38, .5, u) * (1 - smooth(.76, .8, u)), sp = smooth(.6, .68, u) * (1 - smooth(.76, .8, u)), one_ = smooth(.82, .97, u); P.shut.visible = !ex; open.visible = ex; if (!ex) return; X.bare = a > 0;
       const off = smooth(.2, .225, u) * (1 - smooth(.39, .42, u)); P.bezel.position.z = off * .9; P.bezel.visible = off < .98 && one_ < .01; P.cables.position.z = off * .25; P.cables.visible = off < .5 && one_ < .01;
       for (let i = 0; i < 18; i++) { const low = i < 8, j = low ? i : i - 8, k = low ? 1 - j / 9 : 1 - j / 11, d = low ? j * .02 : j * .025; slide(i, max(a * .62 * k * smooth(d, d + .6, a), i === 10 ? one_ * .66 : 0)); }
@@ -76,7 +77,7 @@ export function studio(W) {
   const dogs = scene('dogs', async () => { const m = await import('./dogworld.js').catch((e) => (console.warn('no dogs:', e.message), null)); if (!m?.dogworld) return { G: group('dogs'), run() { } }; const D = await m.dogworld(W); S.add(D.group); return { G: D.group, D, tick: (dt) => D.tick?.(dt, W.t), run(mode, u) { D.run ? D.run(mode, u) : (D.stage?.(mode === 'grow' ? u : 1), D.bug?.(mode === 'bug' || (mode === 'fix' && u < .6))); } }; });
 
   const all = { rack, tray, chip, plate, map, desk, dogs };
-  W.studioShow = (name) => W.studioWait = (async () => { const X = name ? await all[name]() : null; if (now && now !== X) { now.off?.(); } for (const k in at) if (at[k].G) at[k].G.visible = at[k].G === X?.G; now = X; W.studioNow = name; floor_.visible = !!X?.floor; W.studioEv = X?.ev ?? .7; if (W.zone === 'studio') g.mOut.uniforms.ad.value.w = W.studioEv; g.shFresh = true; g.snap = 4; })();
+  W.studioShow = (name) => W.studioWait = (async () => { const X = name ? await all[name]() : null; if (now && now !== X) { now.off?.(); } for (const k in at) if (at[k].G) at[k].G.visible = at[k].G === X?.G; now = X; W.studioNow = name; floor_.visible = !!X?.floor; wall_.visible = !!X?.wall; W.studioEv = X?.ev ?? .7; if (W.zone === 'studio') g.mOut.uniforms.ad.value.w = W.studioEv; g.shFresh = true; g.snap = 4; })();
   W.studioRun = (name, ...a) => { const X = now; if (!X) return; if (name === W.studioNow || name === 'map' || name === 'desk' || name === 'dogs') return X.run?.(...a); X[name]?.(...a); };
   /** Fetch ahead of time, so that nothing has to be waited for. */
   W.studioWarm = async (...n) => { for (const k of n) await all[k]().catch(() => { }); };
