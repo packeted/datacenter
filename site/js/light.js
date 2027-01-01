@@ -4,7 +4,7 @@ const V2 = THREE.Vector2, V3 = THREE.Vector3, V4 = THREE.Vector4, M4 = THREE.Mat
 export const U = {
   uSunW: v(new V3(.4, .6, .3)), uSunV: v(new V3()), uSunCol: v(new V3(3, 2.8, 2.5)), uSh0: v(null), uSh1: v(null), uSh2: v(null), uSh3: v(null), uShM: v(four(M4)), uShK: v(four(V4)), uShN: v(4),
   uEnvK: v(1), uTime: v(0), uJit: v(0), uFogC: v(new V3(.5, .55, .6)), uFogS: v(new V3(1, .9, .7)), uFog: v(new V4(.0002, .01, 0, 0)), uCamW: v(new V3()), uBounce: v(new V3(.1, .09, .07)), uPVp: v(new M4),
-  uV0: v(null), uV1: v(null), uV2: v(null), uVo: v(new V3), uVs: v(new V3(1, 1, 1)), uVk: v(0), uVt: v(new V3(1, 1, 1)), uVx: v([new THREE.Vector4(55.5, -42.8, 300, 19), new THREE.Vector4(23.9, -42.8, 55.5, -18.6), new THREE.Vector4(-60, -200, 11.2, -48.2)]), // places inside the box that are really out of doors
+  uV0: v(null), uV1: v(null), uV2: v(null), uVo: v(new V3), uVs: v(new V3(1, 1, 1)), uVk: v(0), uVt: v(new V3(1, 1, 1)), uVx: v([new THREE.Vector4(55.5, -42.8, 300, 19), new THREE.Vector4(23.9, -42.8, 55.5, -18.6), new THREE.Vector4(-60, -200, 11.2, -48.2), new THREE.Vector4(90.93, -200, 300, 200)]), // places inside the box that are really out of doors
   // the room's light: origin, 1/size, strength, tint
   uPr: v(null), uPrP: v(new V3), uPr0: v(new V3), uPr1: v(new V3), uPrK: v(0), // the mirror picture of a room: where it was taken, the box it shows, strength
   uMir: v(null), uMirK: v(new V4(0, 0, 0, 0)), uPx: v(new V2), // the floor's own reflection: height of the floor, strength, roughest lod
@@ -26,8 +26,8 @@ uniform vec3 uFogC,uFogS,uCamW,uSunW;uniform vec4 uFog;
 vec4 haze(vec3 w){vec3 d=w-uCamW;float L=length(d);d/=max(L,1e-4);float h=uCamW.y,k=uFog.y,dy=d.y*k;float a=uFog.x*exp(-k*max(h,-20.))*(abs(dy*L)<1e-3?L:(1.-exp(-dy*L))/dy);float f=1.-exp(-max(a,0.));float s=max(dot(d,uSunW),0.);vec3 c=uFogC+uFogS*(pow(s,6.)*.35+pow(s,48.)*.6);return vec4(c,clamp(f,0.,.985));}`;
 /** Light in a room, held as direction and strength at points half a metre or so apart (see tools/bake.cpp). */
 const ROOM = `
-uniform highp sampler3D uV0,uV1,uV2;uniform vec3 uVo,uVs,uVt;uniform float uVk;uniform vec4 uVx[3];
-float inRoom(vec3 w){if(uVk<=0.)return 0.;for(int i=0;i<3;i++)if(w.x>uVx[i].x&&w.x<uVx[i].z&&w.z>uVx[i].y&&w.z<uVx[i].w)return 0.;vec3 q=(w-uVo)*uVs;return all(greaterThan(q,vec3(0.)))&&all(lessThan(q,vec3(1.)))?1.:0.;}
+uniform highp sampler3D uV0,uV1,uV2;uniform vec3 uVo,uVs,uVt;uniform float uVk;uniform vec4 uVx[4];
+float inRoom(vec3 w){if(uVk<=0.)return 0.;for(int i=0;i<4;i++)if(w.x>uVx[i].x&&w.x<uVx[i].z&&w.z>uVx[i].y&&w.z<uVx[i].w)return 0.;vec3 q=(w-uVo)*uVs;return all(greaterThan(q,vec3(0.)))&&all(lessThan(q,vec3(1.)))?1.:0.;}
 float sh1(vec4 s,vec3 n){float L=max(s.x,1e-5);vec3 g=s.yzw;float m=min(length(g)/L,1.999)*.5;vec3 d=g/max(length(g),1e-6);float q=.5*(1.+dot(d,n)),p=1.+2.*m,a=(1.-m)/(1.+m);return L*(a+(1.-a)*(p+1.)*pow(max(q,0.),p));}
 vec3 roomLight(vec3 w,vec3 n){vec3 q=(w+n*.22-uVo)*uVs;return vec3(sh1(texture(uV0,q),n),sh1(texture(uV1,q),n),sh1(texture(uV2,q),n))*uVt*uVk;}`;
 const FRAG = `
