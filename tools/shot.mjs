@@ -21,7 +21,7 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.se
 const ev = async (e) => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) logs.push('EVAL: ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text)); return r.result?.result?.value; };
 const sleep = ms => new Promise(r => setTimeout(r, ms)); const flush = () => { const seen = {}; for (const l of logs.splice(0)) { const k = l.slice(0, 1600); seen[k] = (seen[k] || 0) + 1; } for (const k in seen) console.log((seen[k] > 1 ? `(${seen[k]}x) ` : '') + k); };
 try {
-  await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: +(process.env.DPR || 1), mobile: false });
+  await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: +(process.env.DPR || (process.env.PHONE ? 2 : 1)), mobile: !!process.env.PHONE }); if (process.env.PHONE) { await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); await send('Emulation.setEmitTouchEventsForMouse', { enabled: true, configuration: 'mobile' }); }
   const t0 = Date.now(); await send('Page.navigate', { url }); let ready = false;
   for (let i = 0; i < 250 && !ready; i++) { await sleep(100); ready = await ev('!!window.__ready'); if (logs.some(l => /^EXCEPTION|^error: \w*Error/.test(l)) && i > 15) break; }
   console.log(ready ? `ready in ${((Date.now() - t0) / 1000).toFixed(1)}s` : 'NOT READY'); flush();

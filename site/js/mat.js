@@ -1,9 +1,9 @@
 // The one material nearly everything wears: a sheet of surfaces, the shape's own colour, and a few patterns cut out by the shader.
-import * as THREE from 'three'; import { wire, shadowMat, U, LITE } from './light.js';
+import * as THREE from 'three'; import { wire, shadowMat, U, LITE } from './light.js'; import { at } from './unpack.js';
 const SCALE = [1, .5, .3, .6, .3, .15, .2, 3, 4, 3, 3, 2.5, 2.5, 1, 1, 1.2, 2, .6, .25, 1.5, .1, .1, 1, .3, .03, .03, .01, .1], N = SCALE.length; // metres across each tile
-export async function sheets(base = new URL('../tex/s/', import.meta.url).href, half = LITE) {
+export async function sheets(half = LITE) {
   const S = half ? 512 : 1024, A = new Uint8Array(S * S * 4 * N), B = new Uint8Array(S * S * 4 * N), cv = new OffscreenCanvas(S, S), cx = cv.getContext('2d', { willReadFrequently: true }); cx.globalCompositeOperation = 'copy';
-  const pics = await Promise.all(Array.from({ length: N * 2 }, async (_, i) => createImageBitmap(await (await fetch(`${base}${String(i >> 1).padStart(2, '0')}${i & 1 ? 'n' : 'a'}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: S, resizeHeight: S })));
+  const pics = await Promise.all(Array.from({ length: N * 2 }, async (_, i) => createImageBitmap(await (await fetch(at(`tex/s/${String(i >> 1).padStart(2, '0')}${i & 1 ? 'n' : 'a'}.webp`))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: S, resizeHeight: S })));
   // Read each picture back through WebGL, so that the alpha stays as it was drawn.
   const gl = new OffscreenCanvas(S, S).getContext('webgl2'), t = gl.createTexture(), fb = gl.createFramebuffer(); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.bindTexture(gl.TEXTURE_2D, t); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
   pics.forEach((p, i) => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, (i & 1 ? B : A).subarray((i >> 1) * S * S * 4, ((i >> 1) + 1) * S * S * 4)); p.close(); }); gl.getExtension('WEBGL_lose_context')?.loseContext();
