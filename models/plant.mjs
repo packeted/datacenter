@@ -1,5 +1,12 @@
-// The building site: machines (_machines.mjs), materials and teaching pieces (_materials.mjs).
+// The building site: machines (_machines.mjs); loads on the hook, stacks, duct bank and rebar (_stacks.mjs).
 import { model } from '../tools/kit.mjs';
 import * as K from './_machines.mjs';
-const big = { lod: [45, 170, 1e9] }, mach = { lod: [28, 110, 2500] };
-export const models = { crawlercrane: model(K.crawlercrane, { lod: [60, 260, 1e9] }), rtcrane: model(K.rtcrane, big), excavator: model(K.excavator, mach), dozer: model(K.dozer, mach), motorgrader: model(K.motorgrader, mach), roller: model(K.roller, mach), mixer: model(K.mixer, mach), concretepump: model(K.concretepump, big), telehandler: model(K.telehandler, mach), boomlift: model(K.boomlift, big), scissorlift: model(K.scissorlift, mach), dumptruck: model(K.dumptruck, mach), watertruck: model(K.watertruck, mach) };
+import * as S from './_stacks.mjs';
+const big = { lod: [45, 170, 1e9] }, mach = { lod: [28, 110, 2500] }, load = { lod: [22, 90, 1800] }, hung = { lod: [40, 160, 1e9] };
+export const models = { crawlercrane: model(K.crawlercrane, { lod: [60, 260, 1e9] }), rtcrane: model(K.rtcrane, big), excavator: model(K.excavator, mach), dozer: model(K.dozer, mach), motorgrader: model(K.motorgrader, mach), roller: model(K.roller, mach), mixer: model(K.mixer, mach), concretepump: model(K.concretepump, big), telehandler: model(K.telehandler, mach), boomlift: model(K.boomlift, big), scissorlift: model(K.scissorlift, mach), dumptruck: model(K.dumptruck, mach), watertruck: model(K.watertruck, mach),
+  panel_hoist: model(S.panelHoist, hung), beam_hoist: model(S.beamHoist, hung), panel_stack: model(S.panelStack, load), steel_stack: model(S.steelStack, load), pipe_stack: model(S.pipeStack, load), conduit_stack: model(S.conduitStack, load), cable_reel: model(S.cableReel, load), ductbank: model(S.ductbank, hung), rebar_mat: model(S.rebarMat, load), rebar: model(S.rebar, load) };
+import * as V from './_services.mjs';
+Object.assign(models, { loadbank: model(V.loadbank, hung), flush_skid: model(V.flushSkid, load), overhead_module: model(V.overheadModule, hung), silt_fence: model(V.siltFence, load), light_tower: model(V.lightTower, load), portable_office: model(V.portableOffice, { lod: [30, 130, 1e9] }), toilet: model(() => V.toilet(), load), toilets: model(V.toilets, load), welfare_tent: model(V.welfareTent, { lod: [30, 130, 1e9] }) });
+import * as T from './_materials.mjs';
+const teach = { lod: [32, 130, 1e9] }, can = { lod: [30, 130, 1e9] };
+Object.assign(models, { deckbundle: model(T.deckbundle, load), formwork: model(T.formwork, load), palletstack: model(T.palletstack, load), dumpster: model(T.dumpster, load), seacan: model(() => T.seacan(), can), seacan_b: model(() => T.seacan('#2f5f86', ['TWCU 902 164 3', '45G1']), can), lowloader: model(T.lowloader, mach), racktruck: model(T.racktruck, mach), ductbank_truck: model(T.ductbankTruck, mach), surveyor_tripod: model(T.surveyorTripod, { lod: [10, 40, 600] }), gen_lift: model(T.genLift, hung), conduitbank: model(T.conduitbank, teach), pipe_trench: model(T.pipeTrench, teach), spoilheap: model(T.spoilheap, can) });
