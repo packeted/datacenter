@@ -8,7 +8,7 @@ const calm = (k) => (d, n) => { for (let i = 0; i < n * 4; i += 4) { const [r, g
 const pink = (r, g, b) => step(.72, .62, g / (r + 1)) * step(.25, .4, b / (r + 1)) * step(8, 30, r);
 const some = (d, w, h) => calm(.13)(d, w * h);
 export const CAST = {
-  guide: { base: 'Female_Adult_01', head: 'Female_Adult_07', role: 'guide', hat: { size: .96 }, sheets: { head: 2048, body: 2048, opacity: 1024 }, wear: { badge: true }, paint(d, w, h, key) { if (key === 'body') dye(pink, .2, [158, 180, 203], .9)(d, w * h); calm(.16)(d, w * h); } },
+  guide: { base: 'Female_Adult_01', head: 'Female_Adult_07', role: 'guide', hat: { size: .96 }, sheets: { head: 2048, body: 2048, opacity: 1024 }, wear: { badge: true }, paint(d, w, h, key) { if (key === 'body') dye(pink, .2, [158, 180, 203], .9)(d, w * h); calm(.24)(d, w * h); } },
   guard1: { base: 'Security_Male_01', role: 'security', can: ['badge'], wear: { badge: true }, paint: some },
   guard2: { base: 'Security_Female_01', role: 'security', drop: /pistol/, can: ['badge'], wear: { badge: true }, paint: some },
   worker1: { base: 'Construction_Male_08', role: 'construction', can: ['glasses'], paint: some },

@@ -5,7 +5,7 @@ const V3 = THREE.Vector3, arr = (p) => p == null ? null : p.isVector3 ? [p.x, p.
 const UPPER = new Float32Array(N).map((_, b) => b < 2 ? 0 : b === 2 ? .15 : b === 3 ? .5 : b < 47 ? 1 : 0); // how far a gesture made while walking goes down the body
 const WEAR = { hat: 'hat', vest: 'vest', glasses: 'glasses', badge: 'badge' };
 
-export async function people(gfx, { lite = false } = {}) {
+export async function people(gfx) {
   const info = await json('data/people.json'), banks = {}, kits = {}, all = new Set(); let gear = null;
   const bank = (s) => banks[s] ??= moves(s), kit = (id) => kits[id] ??= loadKit(id), gearSkin = () => gear ??= loadGear();
   async function skins(name, gloss) { const [c, n] = await Promise.all([texture(`tex/p_${name}.webp`, { srgb: 1 }), texture(`tex/p_${name}_n.webp`)]); return { near: personSkin(c, n, { gloss }), far: personSkin(c, n, { near: false, gloss }), shade: personShadow(c) }; }
@@ -36,14 +36,14 @@ export class Person {
     this.g = gfx; this.id = o.id; this.sex = kit.sex; this.clips = clips; this.scale = o.scale ?? 1; this.rig = new Rig(info.rest[kit.sex], info.parent, this.scale); this.bones = new Bones(this.rig); this.shapes = Object.fromEntries(info.shapes.map((s, i) => [s, i])); this.w = new Float32Array(info.shapes.length); this.face = Array.from(this.w); this.group = new THREE.Group(); this.group.name = o.id; this.kinds = {}; for (const [k, c] of Object.entries(clips)) (this.kinds[c.kind] ??= []).push(k);
     this.meshes = []; this.ball = new THREE.Sphere(new V3, 1.3); const add = (q, skin, lv, near, tag) => { const m = new THREE.SkinnedMesh(q.g, near ? skin.near : skin.far); m.name = tag ?? q.name; m.bind(this.bones, new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(new V3(0, .95, 0), 1.35); m.morphTargetInfluences = q.g.morphAttributes.position ? this.face : undefined; m.userData.ball = this.ball; m.userData.lv = lv; m.userData.tag = tag; gfx.cast(m, skin.shade, 2); this.group.add(m); this.meshes.push(m); };
     kit.lod.forEach((l, i) => l.forEach((q) => add(q, kit.skins[q.sheet], [i], i === 0))); if (gear) for (const [k, l] of Object.entries(kit.gear)) l.forEach((q, i) => add(q, gear, l.length === 1 ? [0, 1, 2] : i ? [1, 2] : [0], i === 0, k));
-    this.pl = []; this.v = 0; this.phase = Math.random(); this.walk = 0; this.path = null; this.mode = 'stand'; this.t = Math.random() * 9; this.blink = 1 + Math.random() * 3; this.lookAt = null; this.seed = Math.random(); this.worn = {}; this.frame = Math.random() * 8 | 0; this.mood = .12; this.wear(o.wear ?? {}); this.place(0, 0, 0, 0); this.play('idle', { fade: 0 });
+    { const n = this.bones.note, c = (h, at) => new THREE.Color(h).toArray(n, at); n.set(kit.hat ?? [0, 1.7, .03], 4); c(o.hatColor ?? '#e9eae6', 8); c(o.vestColor ?? '#c9e227', 12); } this.pl = []; this.v = 0; this.phase = Math.random(); this.walk = 0; this.path = null; this.mode = 'stand'; this.t = Math.random() * 9; this.blink = 1 + Math.random() * 3; this.lookAt = null; this.seed = Math.random(); this.worn = {}; this.frame = Math.random() * 8 | 0; this.mood = .12; this.wear(o.wear ?? {}); this.place(0, 0, 0, 0); this.play('idle', { fade: 0 });
   }
   /** Stand here at once. yaw: 0 faces +z, a quarter turn faces +x. */
   place(x, y, z, yaw = this.rig.yaw) { const r = this.rig; r.x = x; r.y = y; r.z = z; r.yaw = yaw; this.path = null; this.v = 0; this.turning = null; r.fresh = true; r.foot.forEach((f) => { f.on = false; f.step = null; f.ox = f.oz = f.oa = 0; }); this.first = true; this.end?.(); return this; }
   get at() { return new V3(this.rig.x, this.rig.y, this.rig.z); } get yaw() { return this.rig.yaw; }
   /** Put on or take off: { hat, vest, glasses, badge }, each true or false. */
   wear(o) { Object.assign(this.worn, o); const n = this.bones.note; n[0] = this.worn.hat ? 1 : 0; n[1] = this.worn.vest ? 1 : 0; this.show(this.lv ?? 0); return this; }
-  show(lv) { this.lv = lv; for (const m of this.meshes) { const t = m.userData.tag; m.visible = m.userData.lv.includes(lv) && (!t || !!this.worn[t] && !(lv === 2 && /glasses|badge/.test(t))); } }
+  show(lv) { this.lv = lv; for (const m of this.meshes) { const t = m.userData.tag; m.visible = m.userData.lv.includes(lv) && (!t || !!this.worn[t] && !(lv === 2 && /glasses|badge/.test(t)) && !(t === 'badge' && this.worn.vest)); } }
 
   // ---- movements ----
   /** Start a recorded movement by name. fade: seconds to change over. once: go back to standing at its end. then: what to play after it. */
@@ -87,13 +87,13 @@ export class Person {
   hush() { if (!this.say) return this; this.say = null; this.talking = false; if (this.mode === 'stand' && this.clips[this.doing]?.kind === 'talk') this.rest(.9); return this; }
   mouth(dt) {
     const w = this.w, S = this.shapes, k = (n, v) => { w[S[n]] += v; }; w.fill(0); this.t += dt; let loud = 0;
-    if (this.say) { const q = this.say, T = q.clock() + .045, L = q.track; if (T > q.end) this.hush(); else { if (L[q.i]?.[0] > T) q.i = 0; while (q.i < L.length - 1 && L[q.i + 1][0] <= T) q.i++; const a = L[q.i], b = L[q.i + 1] ?? a, f = T < a[0] ? 0 : clamp((T - a[0]) / max(1e-3, b[0] - a[0])); if (T >= a[0] - .1) { if (a[1] in S) k(a[1], a[2] * (1 - f)); if (b[1] in S) k(b[1], b[2] * f); loud = a[2] * (1 - f) + b[2] * f; }
+    if (this.say) { const q = this.say, T = q.clock() + .02, L = q.track; if (T > q.end) this.hush(); else { if (L[q.i]?.[0] > T) q.i = 0; while (q.i < L.length - 1 && L[q.i + 1][0] <= T) q.i++; const a = L[q.i], b = L[q.i + 1] ?? a, f = T < a[0] ? 0 : clamp((T - a[0]) / max(1e-3, b[0] - a[0])); if (T >= a[0] - .1) { for (const [q, e] of [[a, 1 - f], [b, f]]) if (q[1] in S) { k(q[1], q[2] * e * (q[1] === 'U' ? 1.25 : 1)); if (q[1] === 'U') k('O', q[2] * e * .3); } loud = a[2] * (1 - f) + b[2] * f; }
       // A stressed word: the brows go up and the head dips a little.
       const soft = q.level += (loud - q.level) * (1 - exp(-dt * 5)); if (loud > soft + .28 && this.t - q.last > .55) { q.last = this.t; q.hit = { t: 0, brow: Math.random() < .45 ? .25 + Math.random() * .45 : 0, nod: .015 + Math.random() * .04, tilt: (Math.random() - .5) * .05 }; } } }
     const H = this.say?.hit; let nod = 0, tilt = 0, brow = 0; if (H) { H.t += dt; const e = smooth(0, .14, H.t) * (1 - smooth(.18, .62, H.t)); nod = H.nod * e; tilt = H.tilt * smooth(0, .3, H.t) * (1 - smooth(.5, 1.4, H.t)); brow = H.brow * smooth(0, .12, H.t) * (1 - smooth(.3, .8, H.t)); } const R = this.rig; R.nod = (R.nod ?? 0) + (nod - (R.nod ?? 0)) * (1 - exp(-dt * 22)) + 0; R.tilt = (R.tilt ?? 0) + (tilt + (this.tilt ?? 0) + sin(this.t * .37 + this.seed * 9) * .012 - (R.tilt ?? 0)) * (1 - exp(-dt * 7));
     k('browIn', brow * .8); k('browOutL', brow * .7); k('browOutR', brow * .6); const sm = this.mood + .05 * sin(this.t * .5 + this.seed * 20); k('smileL', max(0, sm)); k('smileR', max(0, sm * .9)); k('cheek', max(0, sm) * .5);
-    this.blink -= dt; if (this.blink < -.24) this.blink = Math.random() < .14 ? .1 : 1.6 + Math.random() * 3.6; const b = this.blink < 0 ? (-this.blink < .07 ? -this.blink / .07 : 1 - smooth(.1, .24, -this.blink)) : 0; k('blinkL', b); k('blinkR', b); const l = R.lids ?? 0; k('lidsUp', clamp(l * 2, 0, .8) * (1 - b)); k('lidsDown', clamp(-l * 2, 0, .9) * (1 - b));
-    const f = this.face, q = 1 - exp(-dt * 34); for (let i = 0; i < w.length; i++) { const e = i < 14 ? q : 1; f[i] += (w[i] * (i < 14 ? 1 : 1) - f[i]) * e; if (abs(f[i]) < .002) f[i] = 0; }
+    this.blink -= dt; if (this.blink < -.24) this.blink = Math.random() < .14 ? .1 : 1.6 + Math.random() * 3.6; const b = this.blink < 0 ? (-this.blink < .07 ? -this.blink / .07 : 1 - smooth(.1, .24, -this.blink)) : 0; k('blinkL', b); k('blinkR', b); const l = R.lids ?? 0; k('lidsUp', clamp(l * 2, 0, .8) * (1 - b)); k('lidsDown', clamp(.1 - l * 2, 0, .9) * (1 - b)); k('squint', .1);
+    const f = this.face, q = 1 - exp(-dt * 62); for (let i = 0; i < w.length; i++) { const e = i < 14 ? q : 1; f[i] += (w[i] * (i < 14 ? 1 : 1) - f[i]) * e; if (abs(f[i]) < .002) f[i] = 0; }
   }
 
   // ---- every frame ----
@@ -114,7 +114,7 @@ export class Person {
     for (const p of this.pl) { const k = p.w / sum; if (!k) continue; q.add(p.c, min(p.t, p.c.secs), k, p.ox ?? 0, p.oz ?? 0, W > 0 ? keep : null); vote(p.c, p.t, k * (1 - W)); } if (W > 0) for (const [c, k] of [[A, 1 - m], [B, m]]) { const t = ((this.phase + c.land - A.land + 1) % 1) * c.secs; q.add(c, t, k, 0, 0, walkM); vote(c, t, k * W); } q.done(); bits = (feet[0] > .5 ? 1 : 0) | (feet[1] > .5 ? 2 : 0);
     // Face, then the whole body from the hips out.
     this.mouth(dt); let look = this.glance && this.t < this.glance.until ? this.glance.at : typeof this.lookAt === 'function' ? arr(this.lookAt()) : this.lookAt; const lean = r.aim.l.on || r.aim.r.on ? clamp(wrap(atan2(this.leanTo[0] - r.x, this.leanTo[2] - r.z) - r.yaw) * .3, -.35, .35) : 0; r.lean = (r.lean ?? 0) + (lean - (r.lean ?? 0)) * (1 - exp(-dt * 4)); r.solve(dt, look); if (lv < 2) r.plant(dt, bits, still);
-    r.write(this.first); this.first = false; this.bones.boneTexture.needsUpdate = true; this.group.position.set(r.x, r.y, r.z); this.group.rotation.y = r.yaw; this.ball.center.set(r.x, r.y + .9, r.z); const n = this.bones.note; n[4] = this.hatAt?.[0] ?? 0; n[5] = this.hatAt?.[1] ?? 1.68; n[6] = this.hatAt?.[2] ?? .03;
+    r.write(this.first); this.first = false; this.bones.boneTexture.needsUpdate = true; this.group.position.set(r.x, r.y, r.z); this.group.rotation.y = r.yaw; this.ball.center.set(r.x, r.y + .9, r.z); 
   }
   dispose() { const g = this.g; for (const m of this.meshes) { const i = g.casters.indexOf(m); if (i >= 0) g.casters.splice(i, 1); } this.bones.boneTexture.dispose(); this.group.removeFromParent(); }
 }

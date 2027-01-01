@@ -56,7 +56,7 @@ const EMIT = `{float e=vS.z;float load=.6;vec3 tint=vec3(0.);if(vI>=0.&&uActN.x>
   else if(k==7){b=.15+.85*load;}
   eM=s*s*26.*b;}
  else if(e>0.){float q=e/127.;eM=q*q*40.;}
- vec3 base=vL==60?diffuseColor.rgb*1.1:diffuseColor.rgb;totalEmissiveRadiance=base*eM;diffuseColor.rgb*=eM>.5?.25:1.;
+ vec3 base=vL==60?diffuseColor.rgb*1.1:diffuseColor.rgb;totalEmissiveRadiance=base*eM*uLit;diffuseColor.rgb*=eM>.5?.25:1.;
  if(dot(tint,vec3(1.))>0.)totalEmissiveRadiance+=tint*(.06+.9*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.));}`;
 const mk = (o = {}) => wire(new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0, ...o }), { key: 'surf' + (o.side || 0), vdecl: VD, vert: V, decl: FD, surf: SURF, rough: ROUGH, metal: METAL, norm: NORM, emit: EMIT });
 export const surface = mk(), surface2 = mk({ side: THREE.DoubleSide });

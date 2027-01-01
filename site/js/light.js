@@ -8,7 +8,7 @@ export const U = {
   // the room's light: origin, 1/size, strength, tint
   uPr: v(null), uPrP: v(new V3), uPr0: v(new V3), uPr1: v(new V3), uPrK: v(0), // the mirror picture of a room: where it was taken, the box it shows, strength
   uMir: v(null), uMirK: v(new V4(0, 0, 0, 0)), uPx: v(new V2), // the floor's own reflection: height of the floor, strength, roughest lod
-  uTa: v(null), uTn: v(null), uTl: v(null), uAct: v(null), uActN: v(new V2(1, 1)), uPulse: v(new V4(0, 0, 0, 0)), uGhost: v(0), uCut: v(new V4(0, 0, 0, 0)), uInv: v(new M4),
+  uTa: v(null), uTn: v(null), uTl: v(null), uAct: v(null), uActN: v(new V2(1, 1)), uPulse: v(new V4(0, 0, 0, 0)), uGhost: v(0), uCut: v(new V4(95, 9, 168, 0)), uLit: v(1), uInv: v(new M4),
 };
 export const LITE = globalThis.matchMedia?.('(pointer:coarse)').matches ?? false; const TAPS = LITE ? 6 : 10;
 /** Whether the graphics chip can compare depths by itself. Some phones answer "in shadow" to everything; there the shader compares. */
@@ -32,7 +32,7 @@ float sh1(vec4 s,vec3 n){float L=max(s.x,1e-5);vec3 g=s.yzw;float m=min(length(g
 vec3 roomLight(vec3 w,vec3 n){vec3 q=(w+n*.22-uVo)*uVs;return vec3(sh1(texture(uV0,q),n),sh1(texture(uV1,q),n),sh1(texture(uV2,q),n))*uVt*uVk;}`;
 const FRAG = `
 layout(location=1) out highp vec4 gN;layout(location=2) out lowp vec4 gA;layout(location=3) out mediump vec2 gV;
-varying vec3 vW;uniform vec3 uSunV,uSunCol,uBounce,uSunW,uCamW;uniform float uEnvK,uTime,uGhost;uniform vec4 uCut;
+varying vec3 vW;uniform vec3 uSunV,uSunCol,uBounce,uSunW,uCamW;uniform float uEnvK,uTime,uGhost,uLit;uniform vec4 uCut;
 uniform samplerCube uPr;uniform vec3 uPrP,uPr0,uPr1;uniform float uPrK;uniform sampler2D uMir;uniform vec4 uMirK;uniform vec2 uPx;
 float gTrans=0.,gAO=1.,gIn=0.;
 vec3 boxed(vec3 w,vec3 d){vec3 a=(uPr1-w)/d,b=(uPr0-w)/d,m=max(a,b);float t=min(min(m.x,m.y),m.z);return w+d*max(t,0.)-uPrP;}
@@ -44,7 +44,7 @@ export function wire(m, parts = {}, uni = {}) {
     Object.assign(s.uniforms, U, uni); const N = parts.world ?? '\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif\n';
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform float uTime;\n' + (parts.vdecl || '')).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (parts.vnorm || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (parts.vert || '')).replace('#include <project_vertex>', '#include <project_vertex>\n' + N + (parts.after || ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG + ROOM + SHADOW + '\n' + (parts.decl || ''))
-      .replace('#include <map_fragment>', 'if(uCut.w>0.&&vW.y>uCut.y)discard;' + (parts.surf || '')).replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (parts.rough || '')).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (parts.metal || ''))
+      .replace('#include <map_fragment>', '' + (parts.nocut ? '' : 'if(uCut.w>0.&&vW.y>uCut.y&&abs(vW.x)<uCut.x&&abs(vW.z)<uCut.z)discard;') + (parts.surf || '')).replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (parts.rough || '')).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (parts.metal || ''))
       .replace('#include <normal_fragment_maps>', (parts.norm || '') + `
         {vec3 dx=dFdx(normal),dy=dFdy(normal);float va=min(.18,.35*(dot(dx,dx)+dot(dy,dy)));roughnessFactor=sqrt(min(1.,roughnessFactor*roughnessFactor+va));}`).replace('#include <emissivemap_fragment>', parts.emit || '')
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
