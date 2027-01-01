@@ -1,0 +1,15 @@
+// The inside of building 1: rooms, their light, racks, and everything that hangs, stands or hums in them. A model that has not been made yet is left out.
+import * as THREE from 'three'; import { bundle, single, Herd, bytes } from './assets.js'; import { HALL as H, ROOMS as R, racks, DOORS as D } from './plan.js'; import { U } from './light.js'; import { PI, min, max, floor } from './util.js';
+const Q = PI / 2, row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), soft = (n) => bundle(n).catch(() => null);
+/** The worked-out light of the rooms (tools/bake.mjs). */
+export async function roomLight() { const b = await bytes('data/room.bin'), d = new DataView(b), [X, Y, Z] = [0, 4, 8].map(o => d.getUint32(o, true)), bx = row(6, i => d.getFloat32(12 + i * 4, true)), n = X * Y * Z * 4; ['uV0', 'uV1', 'uV2'].forEach((k, i) => { const t = new THREE.Data3DTexture(new Uint16Array(b.slice(36 + i * n * 2, 36 + (i + 1) * n * 2)), X, Y, Z); t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; U[k].value = t; }); U.uVo.value.set(...bx.slice(0, 3)); U.uVs.value.set(...[0, 1, 2].map(i => 1 / (bx[i + 3] - bx[i]))); U.uVk.value = 1; }
+export async function inside(gfx) {
+  const [sh, rk, ov, pi, rm] = await Promise.all([...['shell', 'rack', 'overhead', 'plant_in', 'rooms'].map(soft), roomLight()]), I = { groups: {}, herds: {}, things: {} }, root = I.root = new THREE.Group(); root.name = 'inside'; gfx.scene.add(root); const grp = (n) => I.groups[n] ??= (() => { const g = new THREE.Group(); g.name = n; root.add(g); return g; })();
+  const put = (B, m, at, o = {}) => { if (!B?.has(m) || !at.length) return null; return I.herds[o.name ?? m] = new Herd(gfx, B, m, at, { group: grp(o.g ?? 'hall'), shadow: -1, ...o }); }, one = (B, m, x, z, a = 0, o = {}) => { if (!B?.has(m)) return null; const q = single(gfx, B, m, { level: 0, shadow: -1 }); q.position.set(x, o.y ?? 0, z); q.rotation.y = a; grp(o.g ?? 'core').add(q); return I.things[o.name ?? m] = q; };
+  for (const [m, g] of [['hall', 'hall'], ['plant', 'plant'], ['core', 'core'], ['lamps', 'lamps']]) { const s = single(gfx, sh, m, { level: 0, shadow: -1 }); grp(g).add(s); I.things['room_' + m] = s; }
+  // ---- the hall
+  const of = (k) => racks.filter(r => r.k === k).map((r, i) => [r.x, 0, r.z, r.ry, r.k === 'gpu' ? r.n : 500 + i]); put(rk, 'nvl72', of('gpu'), { name: 'gpu' }); put(rk, 'cdu_row', of('cdu'), { name: 'cdu_row' }); put(rk, 'netrack', of('net')); put(rk, 'cpurack', of('cpu'));
+  const gz = row(8, g => H.rowZ - floor(g / 2) * H.bay - (g % 2) * 6 - 3), cz = row(3, b => H.rowZ - 12 - 1.2 - b * H.bay), hx = [-4.3, 4.3].map(d => H.xc + d), at = (X, Z, a = 0) => X.flatMap((x, i) => Z.map((z, j) => [x, 0, z, typeof a === 'function' ? a(i, j) : a, i * 20 + j])), turn = (i) => i ? PI : 0;
+  for (const m of ['pipe_hot', 'busway', 'tray_net', 'tray_fibre', 'contain', 'contain_roof', 'smoke_pipe', 'sprinkler']) if (ov?.has(m)) I.ov = 1; I.hang = { gz, cz, hx, at, turn, put, ov, one };
+  return I;
+}

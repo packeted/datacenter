@@ -54,8 +54,15 @@ export const racks = (() => {
   for (const s of [-1, 1]) for (const r of [1, 2]) for (let b = 0; b < 4; b++) for (let i = 0; i < 20; i++) { const face = r === 1 ? -s : s; out.push({ k: r === 1 ? (i % 10 > 6 ? 'net' : 'cpu') : i % 5 === 4 ? 'net' : 'cpu', x: r === 1 ? xc + s * (fronts[1] - .6) : xc + s * (fronts[2] + .6), z: H.rowZ - b * H.bay - .3 - i * .6, ry: (r === 1 ? s : -s) * Math.PI / 2, n: -1, row: s * (r + 1), g: b, i, face }); }
   return out;
 })();
+/** Rooms you can enter: [x0, z0, x1, z1, height]. They share one big box of worked-out light. */
 export const ROOMS = {
-  lobby: [40.5, -18.4, 55.2, 18.4], secure: [33.5, -18.4, 40.5, 18.4], ops: [24, 3.2, 40, 18.4], meet: [8, -40, 17.5, -22],
-  corridorA: [17.5, -47.6, 21.3, 3], corridorB: [17.5, -46.8, 91, -43.1], hall: [HALL.x0, HALL.z0, HALL.x1, HALL.z1],
-  gallery: [11.5, -165, 31.2, -47.2], elec: [70, -165, 90.8, -47.2], battery: [57, -165, 69.7, -47.2],
+  lobby: [40.6, -18.4, 55.2, 18.4, 6.3], secure: [33.5, -9, 40.3, 9, 3.6], corridor0: [21.6, -1.8, 33.2, 1.8, 3.3], ops: [21.6, 2.1, 33.2, 18.4, 4.2], corridorA: [17.6, -42.8, 21.3, 1.8, 3.3], meet: [6.2, -40, 17.3, -20, 4.2],
+  corridorB: [11.5, -46.8, 90.8, -43, 3.3], hall: [HALL.x0, HALL.z0, HALL.x1, HALL.z1, 6.9], gallery: [11.5, -112.5, 31.2, -47.1, 6.9], battery: [56.8, -112.5, 69.6, -47.1, 5], elec: [69.9, -112.5, 90.8, -47.1, 6.9],
+};
+export const LIGHTBOX = [5.8, -.1, -113, 91.2, 7.1, 18.8]; // x0 y0 z0 x1 y1 z1
+/** Openings between rooms: [x, z, width, height, along, sill]. along 'x' means the wall runs along x. */
+export const DOORS = {
+  portal1: [40.45, -3.2, 1.5, 2.5, 'z'], portal2: [40.45, 3.2, 1.5, 2.5, 'z'], inner: [33.35, 0, 1.8, 2.4, 'z'], opsWin: [27.4, 1.95, 9, 1.5, 'x', .95], opsDoor: [22.6, 1.95, 1.05, 2.2, 'x'], turnA: [21.45, 0, 3.4, 3.1, 'z'], meetWin: [17.45, -30, 9, 1.6, 'z', .9], meetDoor: [17.45, -23, 1.05, 2.2, 'z'],
+  toB: [19.45, -42.9, 3.5, 3.1, 'x'], hall: [HALL.xc, -46.95, 2.6, 2.7, 'x'], gallery: [21, -46.95, 2.6, 2.7, 'x'], battery: [63, -46.95, 1.9, 2.5, 'x'], elec: [80, -46.95, 2.6, 2.7, 'x'], galHall: [31.35, -109, 1.9, 2.5, 'z'], batElec: [69.75, -60, 1.9, 2.5, 'z'], glass: [55.3, 0, 21.8, 5.8, 'z', .05],
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['fan' + i, [31.35, -51.4 - i * 5.9, 4.3, 4, 'z', .1]])),
 };
