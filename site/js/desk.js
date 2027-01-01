@@ -54,7 +54,7 @@ export async function desk(W) {
   const bas = put('basket', 1.24, .012, .40, -.35), KN = await kennel(), dog = KN.make('golden'); dog.at.k = 1.0; dog.note.lid = [.36, .19, .07]; group.add(dog.mesh); g.cast(dog.mesh, KN.shadow, 1); off.push(() => { g.casters.splice(g.casters.indexOf(dog.mesh), 1); dog.mesh.geometry.dispose(); dog.sk.boneTexture.dispose(); });
   const bed = { x: 1.28, y: .085, z: .36, yaw: -.5 };
   // the game, playing by itself once it is finished
-  let film = null; const play = () => { if (film) return film; film = document.createElement('video'); Object.assign(film, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' }); film.src = new URL('../data/doggame.mp4', import.meta.url).href; film.play?.().catch(() => 0); return film; };
+  let film = null; const play = () => { if (film) return film; film = document.createElement('video'); Object.assign(film, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' }); fetch(new URL('../data/doggame.mp4', import.meta.url)).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { film.src = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' })); return film.play(); }).catch(() => 0); /* whole, because iPhones won't play from a host that doesn't send files in parts */ return film; };
   const K = { group, glow, parts: { lid, dog, bas }, bed }; let clock = 0;
   /** Draw one page on the laptop. See the top of docs/DOGS.md for the pages. */
   K.screen = (o) => { if (S.draw(o, o.live)) tex.needsUpdate = true; };

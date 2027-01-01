@@ -4,14 +4,22 @@ export class Voice {
   constructor(len) { this.len = len; this.a = new Audio(); this.a.preload = 'auto'; this.a.crossOrigin = 'anonymous'; this.on = true; this.got = new Map(); }
   /** Browsers only let sound start from a click: called from the first one. */
   wake() { if (this.woken) return; this.woken = true; const b = new Uint8Array(44 + 800).fill(128), d = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0)); w(0, 'RIFF'); d.setUint32(4, 836, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, 800, true); this.a.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); this.a.play().catch(() => { }); }
-  say(id, s, guide, where) { const v = this.len[id]; this.stop(); if (!v) return; this.id = id; this.live = true; this.held = 0; this.a.src = this.got.get(id) ?? `${base}${id}.m4a`; this.a.currentTime = 0; this.a.muted = !this.on; this.a.play().catch(() => { }); this.guide = guide; if (guide && where) this.mouths(id).then(m => { if (m && this.guide === guide && this.id === id) guide.speak(m, this.a); }); }
-  /** Fetch a line before it is wanted, so that it starts at once. The last few are kept. */
-  async ready(id) { if (!this.len[id] || this.got.has(id)) return; this.got.set(id, undefined); try { const r = await fetch(`${base}${id}.m4a`); if (!r.ok) throw 0; this.got.set(id, URL.createObjectURL(await r.blob())); } catch { this.got.delete(id); } while (this.got.size > 5) { const [k, u] = this.got.entries().next().value; if (k === this.id) break; this.got.delete(k); if (u) URL.revokeObjectURL(u); } }
+  say(id, s, guide, where) {
+    const v = this.len[id]; this.stop(); if (!v) return; this.id = id; this.live = true; this.held = 0; this.wait = true; this.paused = false; this.guide = guide; if (!this.got.get(id)?.u) this.got.delete(id);
+    this.ready(id).then(u => { if (this.id !== id || !this.live || !this.wait) return; if (!u) { this.live = this.wait = false; return; } this.wait = false; this.held = 0; const a = this.a; a.src = u; a.currentTime = 0; a.muted = !this.on; if (!this.paused) a.play().catch(() => { }); });
+    if (guide && where) this.mouths(id).then(m => { if (m && this.guide === guide && this.id === id) guide.speak(m, () => this.wait ? 0 : this.a.currentTime); });
+  }
+  /** Fetch a line before it is wanted, so that it starts at once. Always whole: iPhones won't play from a host that doesn't send files in parts. The last few are kept. */
+  ready(id) {
+    if (!this.len[id]) return Promise.resolve(null); let q = this.got.get(id); if (q) return q.p; q = { u: null }; this.got.set(id, q);
+    q.p = (async () => { for (let k = 0; k < 3; k++) try { const r = await fetch(`${base}${id}.m4a`); if (!r.ok) throw 0; return q.u = URL.createObjectURL(await r.blob()); } catch { await new Promise(r => setTimeout(r, 400)); } if (this.got.get(id) === q) this.got.delete(id); return null; })();
+    for (const [k, o] of this.got) { if (this.got.size <= 5) break; if (k === this.id || k === id) continue; this.got.delete(k); o.p.then(u => u && URL.revokeObjectURL(u)); } return q.p;
+  }
   /** Mouth shapes are kept in one file for each chapter, fetched when the chapter begins. */
   async mouths(id) { const [c, s] = id.split('/'); return (await ((this.m ??= {})[c] ??= fetch(`${base}${c}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))))[s]; }
-  stop() { this.live = false; this.a.pause(); this.guide?.hush?.(); this.guide = null; }
-  pause(p) { if (p) this.a.pause(); else if (this.live && !this.a.ended) this.a.play().catch(() => { }); }
-  /** Seconds into the line being spoken, or null when there is none to follow. A line that will not start is given up after six seconds. */
-  time(id, dt) { const a = this.a; if (!this.live || this.id !== id || a.ended) return null; if (!a.currentTime || a.readyState < 3) { this.held += dt; if (this.held > 6) { this.live = false; return null; } } else this.held = 0; return a.currentTime; }
+  stop() { this.live = this.wait = false; this.a.pause(); this.guide?.hush?.(); this.guide = null; }
+  pause(p) { this.paused = p; if (p) this.a.pause(); else if (this.live && !this.wait && !this.a.ended) this.a.play().catch(() => { }); }
+  /** Seconds into the line being spoken, or null when there is none to follow. The tour waits up to fifteen seconds for a line on a slow connection; one that has come but will not start is given up after six. */
+  time(id, dt) { const a = this.a; if (!this.live || this.id !== id) return null; if (this.wait) { this.held += dt; if (this.held > 15) { this.live = this.wait = false; return null; } return 0; } if (a.ended) return null; if (!a.currentTime || a.readyState < 3) { this.held += dt; if (this.held > 6) { this.live = false; return null; } } else this.held = 0; return a.currentTime; }
   mute(m) { this.on = !m; this.a.muted = m; }
 }
