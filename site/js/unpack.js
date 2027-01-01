@@ -1,8 +1,9 @@
 // Where files come from, and undoing what tools/pack.mjs did to them. In the workshop nothing is packed and every file is taken as it is.
 import { LITE } from './light.js';
-export const base = new URL('..', import.meta.url).href, packed = globalThis.document?.documentElement.dataset.packed; const few = packed && LITE ? new Set(await fetch(base + 'lite/list.json').then(r => r.json()).catch(() => [])) : null;
-/** The address of a file: the lighter one on a phone, if there is one. */
-export const at = (u) => base + (few?.has(u) ? 'lite/' : '') + u;
+export const base = new URL('..', import.meta.url).href, packed = globalThis.document?.documentElement.dataset.packed;
+const mark = packed ? JSON.parse(document.getElementById('marks').textContent) : {}; // what is in each file, in eight letters: written into the page by tools/pack.mjs
+/** The address of a file: the lighter one on a phone, if there is one. It changes when the file does, so that a browser never uses yesterday's copy with today's page. */
+export const at = (u) => { const f = LITE && mark['lite/' + u] ? 'lite/' + u : u; return base + f + (mark[f] ? '?' + mark[f] : ''); };
 const gunzip = async (u) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 /** Long repeats are written as: so many new bytes, then so many copied from so far back. */
 export async function unpack(b) { if (b.byteLength < 12 || new DataView(b).getUint32(0) !== 0x4C525A31) return b; const d = new DataView(b), k = d.getUint32(8, true), [o, L] = await Promise.all([gunzip(new Uint8Array(b, 12, k)), gunzip(new Uint8Array(b, 12 + k))]), out = new Uint8Array(d.getUint32(4, true)); let p = 0, a = 0, q = 0; const v = () => { let x = 0, m = 1, c; do { c = o[a++]; x += (c & 127) * m; m *= 128; } while (c > 127); return x; }; while (a < o.length) { const l = v(), c = v(), r = v(); out.set(L.subarray(q, q + l), p); p += l; q += l; for (const e = p + c; p < e;) { const s = Math.min(e - p, r); out.copyWithin(p, p - r, p - r + s); p += s; } } return out.buffer; }

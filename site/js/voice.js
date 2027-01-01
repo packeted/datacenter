@@ -1,5 +1,5 @@
 // The guide's recorded voice. One file for each shot, and a track of mouth shapes beside it. Two players take turns, so that the next line is loaded and waiting while this one is spoken.
-const base = new URL('../voice/', import.meta.url).href;
+import { at } from './unpack.js';
 export class Voice {
   constructor(len) { this.len = len; this.two = [new Audio(), new Audio()]; for (const a of this.two) { a.preload = 'auto'; a.crossOrigin = 'anonymous'; } this.a = this.two[0]; this.on = true; this.got = new Map(); this.cued = null; this.lag = .03; }
   /** Browsers only let sound start from a click: called from the first one. */
@@ -17,11 +17,11 @@ export class Voice {
   /** Fetch a line before it is wanted, so that it starts at once. Always whole: iPhones won't play from a host that doesn't send files in parts. The last few are kept. */
   ready(id) {
     if (!this.len[id]) return Promise.resolve(null); let q = this.got.get(id); if (q) return q.p; q = { u: null }; this.got.set(id, q);
-    q.p = (async () => { for (let k = 0; k < 3; k++) try { const r = await fetch(`${base}${id}.m4a`); if (!r.ok) throw 0; return q.u = URL.createObjectURL(await r.blob()); } catch { await new Promise(r => setTimeout(r, 400)); } if (this.got.get(id) === q) this.got.delete(id); return null; })();
+    q.p = (async () => { for (let k = 0; k < 3; k++) try { const r = await fetch(at(`voice/${id}.m4a`)); if (!r.ok) throw 0; return q.u = URL.createObjectURL(await r.blob()); } catch { await new Promise(r => setTimeout(r, 400)); } if (this.got.get(id) === q) this.got.delete(id); return null; })();
     for (const [k, o] of this.got) { if (this.got.size <= 5) break; if (k === this.id || k === id) continue; this.got.delete(k); o.p.then(u => u && URL.revokeObjectURL(u)); } return q.p;
   }
   /** Mouth shapes are kept in one file for each chapter, fetched when the chapter begins. */
-  async mouths(id) { const [c, s] = id.split('/'); return (await ((this.m ??= {})[c] ??= fetch(`${base}${c}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))))[s]; }
+  async mouths(id) { const [c, s] = id.split('/'); return (await ((this.m ??= {})[c] ??= fetch(at(`voice/${c}.json`)).then(r => r.ok ? r.json() : {}).catch(() => ({}))))[s]; }
   /** keep: leave the line that has been cued alone. */
   stop(keep) { this.live = this.wait = false; if (this.cued && !keep) { this.cued.a.pause(); this.cued = null; } if (this.cued?.a !== this.a) this.a.pause(); this.guide?.hush?.(); this.guide = null; }
   pause(p) { this.paused = p; if (this.cued) p ? this.cued.a.pause() : this.cued.a.play().catch(() => { }); if (p) this.a.pause(); else if (this.cued?.a === this.a) return; else if (this.live && !this.wait && !this.a.ended) this.a.play().catch(() => { }); }
