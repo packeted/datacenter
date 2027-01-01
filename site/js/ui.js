@@ -6,6 +6,8 @@ export const ui = {
   say(t) { if (this.last !== t) { this.last = t; this.cap.textContent = t || ''; } },
   /** One figure beside the words: [big, what it is, how we know it] or { svg }. */
   fact(f) { const k = JSON.stringify(f ?? 0); if (k === this.fk) return; this.fk = k; const b = $('#fact'); b.replaceChildren(); if (!f) return; if (f.svg) { b.innerHTML = f.svg; return; } b.append(el('b', { textContent: f[0] }), el('span', { textContent: f[1] ?? '' })); if (f[2]) b.append(el('small', { textContent: f[2] })); },
+  /** What you are standing in front of, while walking about: [name, text, fact, scene] or nothing. */
+  card(q, hear) { const c = $('#card'); c.replaceChildren(); c.classList.toggle('on', !!q); this.fact(q?.[2] ?? null); if (!q) { c.append(el('p', { className: 'idle', textContent: 'Walk up to anything, and you’ll read here what it does.' })); return; } const h = el('div', {}, el('b', { textContent: q[0] })); if (q[3]) h.append(el('button', { innerHTML: 'Hear about it<span> on the tour</span>', onclick: () => hear(q[3]) })); c.append(h, el('p', { textContent: q[1] })); },
   hint(t, secs = 5) { const h = $('#hint'); clearTimeout(this.ht); if (!t) return h.classList.remove('on'); h.textContent = t; h.classList.add('on'); this.ht = setTimeout(() => h.classList.remove('on'), secs * 1000); },
   // ---- names pinned to things
   pins: [], setPins(a) { const k = JSON.stringify(a ?? []); if (k === this.pk) return; this.pk = k; $('#pins').replaceChildren(); this.pins = (a ?? []).map(([x, y, z, t, s]) => { const e = el('div', { className: 'pin' }, el('b', { textContent: t }, ...(s ? [el('em', { textContent: s })] : []))); $('#pins').append(e); return { p: new THREE.Vector3(x, y, z), e, v: new THREE.Vector3 }; }); },

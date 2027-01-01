@@ -227,6 +227,22 @@ Checked on 31 December 2026 against the narration (`say`), the figures on screen
 | close/cost | "let the gas plant grow to nearly four times its size" | Documented | opened: [Texas regulator's summary](https://s3.amazonaws.com/s3.documentcloud.org/documents/28574593/air-nsr-airpermits-400428-permits-public-20260811-preliminary-determination-summary-8588007.pdf), [San Angelo LIVE](https://sanangelolive.com/news/business/2026-12-22/abilene-residents-question-crusoe-air-permits-stargate-power-plant-expansion) | It is a **new** plant of 1,330 MW and 39 turbines, on top of the 360.5 MW there now. 1,330 ÷ 360.5 = 3.7 times as big; the two together would be 4.7 times today's | change |
 | close/share | 4.7% in 2024; 11.8% by 2030 | Documented | evidence: [US Department of Energy](https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update) | the middle estimate | ok |
 
+## 17. exploring (the texts beside machines, and the About page)
+
+Everything in `site/js/info.js` that is not listed here is the tour's own number, with the scene it comes from named beside it. Storage and ordinary cloud work: `docs/evidence/storage-and-cloud.md`.
+
+| Where | Claim | Kind | Source | Working | |
+|---|---|---|---|---|---|
+| storrack | "5 football fields" of storage systems | Documented | opened: [Microsoft](https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/) | The storage systems, not the building | ok |
+| storrack | 128 storage racks a hall, 112 processor, 80 network | Our design | | Nothing is published about Abilene's storage | ok |
+| cpurack | One processor rack for each AI rack | Documented | opened: [NVIDIA](https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/workload-specific-cluster-extensions) | A sample layout; the processor racks are optional | ok |
+| spine | Pipes 24 inches across | Our design | | A hall needs about 790 L/s, which is 2.9 m/s in a 23-inch bore. 3 m/s is a usual limit | ok |
+| tank_expansion | Eight tanks beside a building | Documented | seen in aerial pictures of Abilene | What they hold is not published, so "expansion tank" is our reading | ok |
+| pump_end | Eight pumps, one of them spare | Our design | | | ok |
+| header | 25 minutes round | Worked out by us | | See cool/fill | ok |
+| About | An ordinary rack most often uses 4–5 kW | Documented | opened: [Uptime Institute 2026](https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf?version=0), page 9 | The most common answer, 28% of sites | ok |
+| About | ChatGPT's app data is in about forty cloud regions | Documented | opened: [OpenAI](https://openai.com/index/scaling-storage-one-billion-users-part-one/) | Account and app data. Nothing says where whole conversations are kept | ok |
+
 ## Right, but fragile
 
 These are fine today. Look at them again before any later re-recording.

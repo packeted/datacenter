@@ -3,7 +3,7 @@
 // Sizes: docs/evidence/nvidia.md 2.1 (order of the 48 units), 2.2 (mm), 2.5 to 2.7, 9.1 to 9.11 (looks). Worked out: everything marked so here and in docs/models-rack.md.
 import { G, M, Q, box, block, cyl, lathe, slab, plane, label, join, row, many, rng, rect, rrect, model, PI, TAU, sin, cos, min, max, abs, lerp, clamp, floor } from '../tools/kit.mjs';
 import { U, ru, RW, RH, ZT, TW, TF, COMPUTE, SWITCH, SHELF, MGMT, trayY, CART, CARTW, QDX, GOLD, GOLDD, GOLDP, BK, BK2, PL, RUB, NI, STEEL, ZN, ALU, DARK, CU, CUP, AU, YEL, CBL, GRN, WHT, VEL, REDC, BLUC, LED, GL, AM, skin, plate, flat, frameOf, pit, ribbed, wire, strand, tube, screws, txt, rj45, rj45plug, qsfp, optic, usbc, computeFace, switchFace, faceArt, facePrint } from './_hw.mjs';
-import { netrack, cpurack, cdu } from './_side.mjs';
+import { netrack, cpurack, storrack, cdu } from './_side.mjs';
 
 const L0 = () => Q.level === 0, bk = (x0, x1, y0, y1, z0, z1, m, o) => block(x0, y0, z0, x1, y1, z1, m, o), nb = { b: 0 };
 const X1 = .268, HX = RW / 2 - .0015, ZF = .600, ZR = -.600;             // inner half width, outer half width (3 mm between neighbours), front and back
@@ -155,6 +155,6 @@ export const models = {
   nvl72: model(nvl72, { lod: [2.4, 11, 1e9] }), frame: model(() => join(frame(), posLabel()), { lod: [4, 14, 1e9] }),
   spine: model(() => spine(), near), manifolds: model(() => manifolds(), near), busbar: model(() => busbar(), near), ladder: model(() => ladder(), near), rearfins: model(() => rearfins(0), near), hoses: model(() => hoses(), near), whips: model(() => whips(), near),
   powershelf: model(() => shelf(ru(4)), near), mgmtswitch: model(() => join(mgmt1(46), mgmt1(47), mgmtBezel(), mgmtLeads()), near), bezel: model(() => bezel(), near), blanks: model(() => blanks(), near), cables: model(() => frontCables(), near),
-  netrack: model(netrack, { lod: [3, 12, 1e9] }), cpurack: model(cpurack, { lod: [3, 12, 1e9] }), cdu_row: model(cdu, { lod: [5, 16, 1e9] }),
+  netrack: model(netrack, { lod: [3, 12, 1e9] }), cpurack: model(cpurack, { lod: [3, 12, 1e9] }), storrack: model(storrack, { lod: [3, 12, 1e9] }), cdu_row: model(cdu, { lod: [5, 16, 1e9] }),
 };
 

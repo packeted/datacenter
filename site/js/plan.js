@@ -14,6 +14,7 @@ export const B = {
   pads: { x: 98.6, n: 24, z0: -171.5, dz: 5.95 },
   fence: { x: 121.8, z: 178.6, r: 12 }, lane: { x: 126.5, z: 188.6, w: 7.3 },
   chill: { n: 40, z: 206.5, x0: -131.8, dx: 6.76, len: 13.9, w: 2.2, pipe: 195.6 }, // as built: 40 north and 40 south, long side north-south, pipes between them and the wall
+  bridge: { z0: -193.4, bay: 9.15, n: 13, into: [-76, -125] }, // the pipe bridge down each court: first frame, bay, number of bays, and where it goes into the wings. Ours: not published
   tanks: [[-20.5, 96], [-20.5, 101.5], [20.5, 96], [20.5, 101.5]].flatMap(([x, z]) => [[x * .24, z + 50], [x * .24, -z - 50]]), // eight silver tanks in the two courts
   plot: [-136, -219, 136, 219],
 };
@@ -46,12 +47,12 @@ const xc = 44; export const HALL = {
   hot: 2, cold: 2.7,
   trayY: 3.0, busY: 3.25, pipeY: 3.9, lampY: 4.9,
 };
-/** Every rack position in the hall: { k: 'gpu' | 'cdu' | 'net' | 'cpu', x, z, ry, n, row, g } ry turns the front (+z) towards the aisle it breathes from. */
+/** Every rack position in the hall: { k: 'gpu' | 'cdu' | 'net' | 'cpu' | 'sto', x, z, ry, n, row, g } ry turns the front (+z) towards the aisle it breathes from. */
 export const racks = (() => {
   const H = HALL, out = []; let n = 0; const fronts = [H.avenue, H.avenue + H.rackD + H.hot + H.rackD, H.avenue + 2 * H.rackD + H.hot + H.cold]; // distance from the centre line to each row's front face
   for (const s of [-1, 1]) for (let g = 0; g < H.groups; g++) { const z0 = H.rowZ - Math.floor(g / 2) * H.bay - (g % 2) * 6; for (let i = 0; i < 8; i++) out.push({ k: 'gpu', x: xc + s * (fronts[0] + .6), z: z0 - .3 - i * .6, ry: s < 0 ? Math.PI / 2 : -Math.PI / 2, n: n++, row: s < 0 ? 0 : 1, g, i }); out.push({ k: 'cdu', x: xc + s * (fronts[0] + .6), z: z0 - 5.4, ry: s < 0 ? Math.PI / 2 : -Math.PI / 2, n: -1, row: s < 0 ? 0 : 1, g, i: 8 }); }
   // the quieter rows behind: ordinary servers, storage and network
-  for (const s of [-1, 1]) for (const r of [1, 2]) for (let b = 0; b < 4; b++) for (let i = 0; i < 20; i++) { const face = r === 1 ? -s : s; out.push({ k: r === 1 ? (i % 10 > 6 ? 'net' : 'cpu') : i % 5 === 4 ? 'net' : 'cpu', x: r === 1 ? xc + s * (fronts[1] - .6) : xc + s * (fronts[2] + .6), z: H.rowZ - b * H.bay - .3 - i * .6, ry: (r === 1 ? s : -s) * Math.PI / 2, n: -1, row: s * (r + 1), g: b, i, face }); }
+  for (const s of [-1, 1]) for (const r of [1, 2]) for (let b = 0; b < 4; b++) for (let i = 0; i < 20; i++) { const face = r === 1 ? -s : s; out.push({ k: r === 1 ? (i % 10 > 6 ? 'net' : 'cpu') : i % 5 === 4 ? 'net' : 'sto', x: r === 1 ? xc + s * (fronts[1] - .6) : xc + s * (fronts[2] + .6), z: H.rowZ - b * H.bay - .3 - i * .6, ry: (r === 1 ? s : -s) * Math.PI / 2, n: -1, row: s * (r + 1), g: b, i, face }); }
   return out;
 })();
 /** Rooms you can enter: [x0, z0, x1, z1, height]. They share one big box of worked-out light. */

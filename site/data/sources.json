@@ -174,6 +174,36 @@
   "u": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/"
  },
  {
+  "c": "hall",
+  "t": "The storage systems at Microsoft’s Wisconsin AI site are five football fields long",
+  "s": "Microsoft, 2025",
+  "u": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/"
+ },
+ {
+  "c": "hall",
+  "t": "AI sites are built differently from those that host websites, email and business applications",
+  "s": "Microsoft, 2025",
+  "u": "https://news.microsoft.com/source/features/ai/from-wisconsin-to-atlanta-microsoft-connects-datacenters-to-build-its-first-ai-superfactory/"
+ },
+ {
+  "c": "hall",
+  "t": "Google’s AI zones stand away from its standard ones",
+  "s": "Google Cloud, 2026",
+  "u": "https://docs.cloud.google.com/compute/docs/regions-zones/ai-zones"
+ },
+ {
+  "c": "hall",
+  "t": "In ordinary data centers, the most common kind of rack uses four or five kilowatts",
+  "s": "Uptime Institute, 2026",
+  "u": "https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf?version=0"
+ },
+ {
+  "c": "hall",
+  "t": "ChatGPT’s app data is kept in about forty ordinary cloud regions",
+  "s": "OpenAI, 2026",
+  "u": "https://openai.com/index/scaling-storage-one-billion-users-part-one/"
+ },
+ {
   "c": "cool",
   "t": "About 96 percent of a Vera Rubin rack's heat leaves in liquid",
   "s": "Lenovo, 2026",
