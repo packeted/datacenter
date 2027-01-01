@@ -1,0 +1,38 @@
+// Packs the recorded movements:  node tools/people-clips.mjs   ->  site/data/people_moves_m.bin, people_moves_f.bin
+import fs from 'node:fs'; import path from 'node:path'; import { MeshoptEncoder as E } from 'meshoptimizer'; import { movement, BONES, BI, THREE } from './people-read.mjs'; await E.ready;
+// our name: [recording, pictures a second, what it is for]. One name per kind of movement for both sexes; {m, f} where the recordings differ.
+const same = (s) => ({ m: s, f: s });
+export const MOVES = {
+  idle: [same('idle_neutral_01'), 15, 'idle'], idle2: [same('idle_neutral_02'), 15, 'idle'], idle3: [{ m: 'idle_breathe_03', f: 'idle_neutral_03' }, 15, 'idle'], look: [same('idle_look_around_01'), 15, 'once'], shift: [{ m: 'idle_shake_leg_01', f: 'idle_move_leg_01' }, 15, 'once'], wait: [same('idle_waiting_01'), 12, 'loop'],
+  listen: [same('gestic_listen_neutral_01'), 15, 'listen'], listen2: [same('gestic_listen_neutral_02'), 15, 'listen'], nod: [same('gestic_listen_accept_01'), 15, 'once'], nod2: [same('gestic_listen_accept_02'), 15, 'once'],
+  talk1: [same('gestic_talk_neutral_01'), 15, 'talk'], talk2: [same('gestic_talk_neutral_02'), 15, 'talk'], talk3: [same('gestic_talk_relaxed_01'), 15, 'talk'], talk4: [same('gestic_talk_relaxed_02'), 15, 'talk'], talk5: [{ m: 'gestic_talk_self_assured_01', f: 'gestic_talk_self-assured_01' }, 15, 'talk'], talk6: [same('moderate_01'), 15, 'talk'],
+  present_l: [same('gestic_presentation_left_01'), 15, 'loop'], present_r: [same('gestic_presentation_right_01'), 15, 'loop'], think: [same('gestic_thoughtful_01'), 15, 'once'], shrug: [same('gestic_shrug_01'), 15, 'once'], welcome: [same('invite_sit'), 15, 'once'], wave: [same('wave_01'), 15, 'once'],
+  walk_slow: [{ m: 'walk_neutral_01', f: 'walk_neutral_03' }, 30, 'walk'], walk_fast: [{ m: 'walk_neutral', f: 'walk_neutral_02' }, 30, 'walk'],
+  ...Object.fromEntries(['l', 'r'].flatMap((s) => [60, 90, 120, 180].map((a) => [`turn_${s}${a}`, [same(`turn_${s === 'l' ? 'left' : 'right'}_${a}`), 30, 'turn']]))),
+  sit: [same('sit_chair_idle_neutral_01'), 15, 'sit'], sit_relax: [same('sit_chair_idle_relaxed_01'), 15, 'sit'], desk: [same('sit_table_idle_neutral_01'), 15, 'sit'], desk2: [same('sit_table_idle_neutral_02'), 15, 'sit'], sit_down: [same('sit_down_chair_01'), 15, 'pass'], stand_up: [same('sit_stand_up_chair_01'), 15, 'pass'],
+  panel: [same('work_mid'), 15, 'loop'], bench: [same('work_table'), 15, 'loop'], crouch_down: [same('crouch_in'), 15, 'pass'], crouch: [same('crouch_idle'), 15, 'loop'], crouch_work: [same('crouch_gestic'), 15, 'loop'], crouch_up: [same('crouch_out'), 15, 'pass'], phone: [same('cell_phone_talk_01'), 15, 'loop'], text: [same('cell_phone_textmessage'), 15, 'loop'], file: [same('documentfile_idle'), 15, 'loop'],
+};
+const up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), q = new THREE.Quaternion(), A = process.argv[2], heading = (r) => { v.set(0, 1, 0).applyQuaternion(r); return Math.atan2(v.x, v.z) - Math.PI / 2; }, wrap = (a) => a - Math.PI * 2 * Math.round(a / Math.PI / 2);
+/** Where a bone is, with the figure's own movement over the ground left in. */
+function at(f, bone, parents) { const P = new THREE.Vector3(), Q = new THREE.Quaternion(), L = []; for (let b = bone; b >= 0; b = parents[b]) L.unshift(b); for (const b of L) { P.add(f[b][0].clone().applyQuaternion(Q)); Q.multiply(f[b][1]); } return P; }
+import { PARENT } from './people-read.mjs';
+for (const sex of ['m', 'f']) {
+  const blobs = [], clips = {}; let off = 0; const put = (b) => { const r = [off, b.length]; blobs.push(Buffer.from(b)); off += b.length; const p = (4 - off % 4) % 4; if (p) { blobs.push(Buffer.alloc(p)); off += p; } return r; };
+  for (const [name, [src, fps, kind]] of Object.entries(MOVES)) {
+    const F = movement(`${sex}_${src[sex]}`), n0 = F.length, secs = (n0 - 1) / 30, c = { kind, secs: +secs.toFixed(4) };
+    // Feet: on the ground while the ball of the foot is low and hardly moves over it.
+    const toes = [BI.L_Toe0, BI.R_Toe0].map((b) => F.map((f) => at(f, b, PARENT))), low = toes.map((T) => Math.min(...T.map((p) => p.y))), step = (T, i) => { const a = T[Math.max(0, i - 1)], b = T[Math.min(n0 - 1, i + 1)]; return Math.hypot(b.x - a.x, b.z - a.z) * 15; }, down = (k, i) => toes[k][i].y < low[k] + .028 && step(toes[k], i) < (kind === 'walk' ? .35 : .22);
+    const feet = F.map((_, i) => (down(0, i) ? 1 : 0) + (down(1, i) ? 2 : 0)); // 1: left down, 2: right down
+    if (kind === 'walk') { const dz = F.at(-1)[0][0].z - F[0][0][0].z; c.stride = +dz.toFixed(4); c.speed = +(dz / secs).toFixed(4); F.forEach((f, i) => { f[0][0].z -= F[0][0][0].z * 0 + dz * i / (n0 - 1); }); const mz = F.slice(0, -1).reduce((s, f) => s + f[0][0].z, 0) / (n0 - 1); F.forEach((f) => { f[0][0].z -= mz; }); let a = 0; for (let i = 1; i < n0; i++) if ((feet[i] & 1) && !(feet[i - 1] & 1)) { a = i; break; } c.land = +(a / (n0 - 1)).toFixed(4); }
+    if (kind === 'turn') { let h = 0, p = heading(F[0][0][1]), h0 = p; const H = F.map((f) => { const g = heading(f[0][1]); h += wrap(g - p); p = g; return h; }), end = H.at(-1); c.turn = H.map((x) => +(x / end).toFixed(4)); c.angle = +end.toFixed(4); F.forEach((f, i) => { q.setFromAxisAngle(up, -H[i]); f[0][0].applyQuaternion(q); f[0][1].premultiply(q); }); }
+    if (kind === 'pass') c.shift = [+(F.at(-1)[0][0].x - F[0][0][0].x).toFixed(4), +(F.at(-1)[0][0].z - F[0][0][0].z).toFixed(4)];
+    if (kind === 'sit' || (kind === 'loop' && /^crouch/.test(name))) { const m = F.reduce((s, f) => [s[0] + f[0][0].x / n0, s[1] + f[0][0].z / n0], [0, 0]); c.seat = +(F.reduce((s, f) => s + f[0][0].y, 0) / n0).toFixed(4); c.was = m.map((x) => +x.toFixed(4)); }
+    const n = Math.round(secs * fps) + 1, NB = BONES.length, Q = new Int16Array(n * NB * 4), P = new Int16Array(n * 8), a = new THREE.Quaternion(), p = new THREE.Vector3(); c.n = n;
+    for (let b = 0; b < NB; b++) { let last = null; for (let i = 0; i < n; i++) { const t = i / (n - 1) * (n0 - 1), i0 = Math.min(n0 - 2, Math.floor(t)), k = t - i0; a.copy(F[i0][b][1]).slerp(F[i0 + 1][b][1], k); if (last ? a.dot(last) < 0 : a.w < 0) a.set(-a.x, -a.y, -a.z, -a.w); last = a.clone(); Q.set([a.x, a.y, a.z, a.w].map((x) => Math.round(x * 32767)), (b * n + i) * 4); } }
+    [BI.Root, BI.Spine].forEach((b, s) => { for (let i = 0; i < n; i++) { const t = i / (n - 1) * (n0 - 1), i0 = Math.min(n0 - 2, Math.floor(t)); p.copy(F[i0][b][0]).lerp(F[i0 + 1][b][0], t - i0); P.set([p.x, p.y, p.z, 0].map((x) => Math.round(x * 8192)), (s * n + i) * 4); } });
+    c.feet = Array.from({ length: n }, (_, i) => feet[Math.round(i / (n - 1) * (n0 - 1))]).join(''); if (/^(3)+$/.test(c.feet)) c.feet = '3'; if (c.turn && fps !== 30) throw 0;
+    c.q = put(E.encodeVertexBuffer(new Uint8Array(Q.buffer), n * NB, 8)); c.p = put(E.encodeVertexBuffer(new Uint8Array(P.buffer), n * 2, 8)); clips[name] = c;
+  }
+  const j = Buffer.from(JSON.stringify({ sex, clips })), pad = Buffer.alloc((4 - j.length % 4) % 4, 32), len = Buffer.alloc(4); len.writeUInt32LE(j.length + pad.length); const o = Buffer.concat([len, j, pad, ...blobs]); fs.writeFileSync(path.resolve(import.meta.dirname, `../site/data/people_moves_${sex}.bin`), o);
+  console.log(sex, (o.length / 1024).toFixed(0) + ' KB'); for (const [k, c] of Object.entries(clips)) console.log('  ', k.padEnd(12), c.kind.padEnd(7), c.secs.toFixed(2) + 's', ((c.q[1] + c.p[1]) / 1024).toFixed(0) + 'K', c.speed ? `speed ${c.speed} stride ${c.stride} land ${c.land}` : '', c.angle ? (c.angle * 57.3).toFixed(0) + '°' : '', c.seat ? `seat ${c.seat} was ${c.was}` : '', c.shift ? 'shift ' + c.shift : '', c.feet.length > 1 && c.feet.length < 80 ? c.feet : c.feet.length > 1 ? 'feet vary' : '');
+}

@@ -1,0 +1,68 @@
+// Builds the people:  node tools/people.mjs [figure ids ...] [-notex]   ->  site/data/people_<id>.bin, site/tex/p_<id>_*.webp, site/data/people.json
+// Each .bin: length of the head (u32), head (JSON), then the packed buffers it points to. See docs/PEOPLE.md.
+import fs from 'node:fs'; import path from 'node:path'; import sharp from 'sharp'; import { MeshoptSimplifier as S, MeshoptEncoder as E } from 'meshoptimizer';
+import { avatar, tga, BONES, BI, PARENT, SHAPES, RB, THREE } from './people-read.mjs'; import { CAST } from './people-cast.mjs'; import { dress } from './people-kit.mjs';
+const SITE = path.resolve(import.meta.dirname, '../site'), args = process.argv.slice(2), only = args.filter((a) => a[0] !== '-'), pics = !args.includes('-notex'); await Promise.all([S.ready, E.ready]);
+export const KIND = { cloth: 0, skin: 1, hair: 2, eye: 3, mouth: 4, vest: 5, hat: 6, lens: 7, badge: 8, frame: 9 };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+
+// ---- shape ----
+/** What each corner point is made of. All heads share one layout of their picture, so eye and mouth are found by where they lie in it. */
+function kinds(A) { const k = new Uint8Array(A.pos.length / 3); for (let i = 0; i < k.length; i++) { const m = A.mats[A.mat[i]], u = A.uv[i * 2], v = A.uv[i * 2 + 1]; k[i] = /opacity|hair/.test(m) ? KIND.hair : A.si[i * 4] === BI.LEye || A.si[i * 4] === BI.REye ? KIND.eye : /head/.test(m) ? (u < .205 && v < .41 ? KIND.mouth : KIND.skin) : KIND.cloth; } return k; }
+/** Normals of a shape, smooth over points that lie on one another. */
+function smooth(pos, idx, same) { const N = new Float64Array(pos.length); for (let i = 0; i < idx.length; i += 3) { const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const q of [a, b, c]) { const r = same[q / 3] * 3; N[r] += x; N[r + 1] += y; N[r + 2] += z; } } const o = new Float32Array(pos.length); for (let i = 0; i < same.length; i++) { const r = same[i] * 3, l = Math.hypot(N[r], N[r + 1], N[r + 2]) || 1; for (let k = 0; k < 3; k++) o[i * 3 + k] = N[r + k] / l; } return o; }
+function welded(pos) { const m = new Map(); return Int32Array.from({ length: pos.length / 3 }, (_, i) => { const k = [0, 1, 2].map((q) => Math.round(pos[i * 3 + q] * 2e4)).join(); if (!m.has(k)) m.set(k, i); return m.get(k); }); }
+/** Fewer triangles: keeps the outline, the picture's seams and the weights in mind. */
+function fewer(A, idx, want, err) { const n = A.pos.length / 3, at = new Float32Array(n * 5); for (let i = 0; i < n; i++) { at.set(A.nor.slice(i * 3, i * 3 + 3), i * 5); at[i * 5 + 3] = A.uv[i * 2]; at[i * 5 + 4] = A.uv[i * 2 + 1]; } return [...S.simplifyWithAttributes(Uint32Array.from(idx), Float32Array.from(A.pos), 3, at, 5, [.3, .3, .3, .6, .6], null, Math.floor(want / 3) * 3, err, [])[0]]; }
+
+/** One drawable piece: the points these triangles use, packed in 24 bytes each, and its face shapes if it has any. */
+function piece(A, tri, sheet, shapes, name) {
+  const used = new Map(), I = Uint32Array.from(tri, (i) => { if (!used.has(i)) used.set(i, used.size); return used.get(i); }), n = used.size, [remap] = E.reorderMesh(I, true, true), list = new Uint32Array(n); for (const [from, k] of used) list[remap[k]] = from;
+  const V = new ArrayBuffer(n * 24), d = new DataView(V), i16 = (x) => clamp(Math.round(x), -32767, 32767); let hi = 0; for (const i of list) for (let k = 0; k < 3; k++) hi = Math.max(hi, Math.abs(A.pos[i * 3 + k])); const q = hi / 32767;
+  list.forEach((i, j) => { const o = j * 24; for (let k = 0; k < 3; k++) { d.setInt16(o + k * 2, i16(A.pos[i * 3 + k] / q), true); d.setInt8(o + 8 + k, Math.round(A.nor[i * 3 + k] * 127)); } d.setUint8(o + 6, A.tuck[i * 2] * 255); d.setUint8(o + 7, A.tuck[i * 2 + 1] * 255); d.setUint8(o + 11, A.kind[i]); d.setUint16(o + 12, clamp(A.auv[i * 2] * .5 + .25) * 65535, true); d.setUint16(o + 14, clamp(A.auv[i * 2 + 1] * .5 + .25) * 65535, true); let s = 255, b = 0; for (let k = 0; k < 4; k++) { d.setUint8(o + 16 + k, A.si[i * 4 + k]); const w = Math.round(A.sw[i * 4 + k] * 255); d.setUint8(o + 20 + k, w); s -= w; } d.setUint8(o + 20, d.getUint8(o + 20) + s); });
+  const out = { name, sheet, n, i: I.length, q, V: put(E.encodeVertexBuffer(new Uint8Array(V), n, 24)), I: put(E.encodeIndexBuffer(new Uint8Array(I.buffer), I.length, 4)) };
+  if (shapes) { const mq = 1 / 32767 * .05, base = smooth(A.pos, A.idx, A.same), D = [];
+    for (const s of A.shapes) { const p = A.pos.map((x, i) => x + s[i]), N = smooth(p, A.idx, A.same), b = new Int16Array(n * 6); list.forEach((i, j) => { for (let k = 0; k < 3; k++) { b[j * 6 + k] = i16(s[i * 3 + k] / mq); b[j * 6 + 3 + k] = Math.round((N[i * 3 + k] - base[i * 3 + k]) * 8000); } }); D.push(put(E.encodeVertexBuffer(new Uint8Array(b.buffer), n, 12))); }
+    out.mq = mq; out.M = D; } return out;
+}
+let blobs = [], at = 0; const put = (b) => { const r = [at, b.length]; blobs.push(Buffer.from(b)); at += b.length; const pad = (4 - at % 4) % 4; if (pad) { blobs.push(Buffer.alloc(pad)); at += pad; } return r; };
+
+// ---- pictures ----
+const file = (name, what) => { const d = `${RB}/${name}`, f = fs.readdirSync(d).find((x) => x.toLowerCase().endsWith(what + '.tga')); return f ? d + '/' + f : null; };
+/** Spread the colours outwards over what was left empty, so that the edges of the cut-out do not turn dark. */
+function spread(d, w, h, empty, n = 24) { let e = Uint8Array.from({ length: w * h }, (_, i) => empty(i * 4) ? 1 : 0); for (let r = 0; r < n; r++) { const f = e.slice(); let any = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!e[i]) continue; let R = 0, G = 0, B = 0, c = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (e[j]) continue; R += d[j * 4]; G += d[j * 4 + 1]; B += d[j * 4 + 2]; c++; } if (c) { d[i * 4] = R / c; d[i * 4 + 1] = G / c; d[i * 4 + 2] = B / c; f[i] = 0; any = 1; } } e = f; if (!any) break; } }
+/** How much each dot is skin: near the colour of the cheeks, and not as dark as hair. */
+function skinMask(c, w, h, ref) { const o = new Float32Array(w * h), lum = (r, g, b) => .3 * r + .6 * g + .1 * b, L0 = lum(...ref), rr = ref[0] / L0, rb = ref[2] / L0; for (let i = 0; i < w * h; i++) { const r = c[i * 4], g = c[i * 4 + 1], b = c[i * 4 + 2], L = lum(r, g, b) + 1e-3, dr = Math.abs(r / L - rr), db = Math.abs(b / L - rb); o[i] = step(.34, .6, L / L0) * step(1.9, 1.5, L / L0) * step(.34, .2, dr) * step(.4, .22, db); } return o; }
+const resize = (d, w, h, W, H, ch = 4) => sharp(Buffer.from(d.buffer, d.byteOffset, d.byteLength), { raw: { width: w, height: h, channels: ch } }).resize(W, H, { kernel: 'lanczos3', fit: 'fill' }).raw().toBuffer();
+/** The colour picture (with its cut-out) and the relief picture (slope x, slope y, skin, gloss) for one of a figure's surfaces. */
+async function sheet(name, mat, W, H, cheek, o) {
+  const key = mat.replace(/^[a-z]+\d+_/, ''), hair = /opacity|hair/.test(key), cf = file(name, key + '_color') ?? file(name, key), c = tga(cf), nf = file(name, key + '_normal'), sf = file(name, key + '_specular'), { w, h } = c, d = c.data; if (!hair) for (let i = 3; i < d.length; i += 4) d[i] = 255;
+  spread(d, w, h, hair ? (i) => d[i + 3] < 140 : (i) => d[i] + d[i + 1] + d[i + 2] < 9); if (o.paint) o.paint(d, w, h, key);
+  let M = hair ? new Float32Array(w * h) : skinMask(d, w, h, cheek); if (key === 'head') for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < w * .36 && y > h * .58) M[y * w + x] = 0; // mouth and eye
+  const m8 = Buffer.alloc(w * h * 4); const N = nf ? tga(nf) : null, G = sf ? tga(sf) : null; const ns = N && (N.w !== w || N.h !== h) ? await resize(N.data, N.w, N.h, w, h) : N?.data, gs = G && (G.w !== w || G.h !== h) ? await resize(G.data, G.w, G.h, w, h) : G?.data;
+  for (let i = 0; i < w * h; i++) { m8[i * 4] = ns ? ns[i * 4] : 128; m8[i * 4 + 1] = ns ? ns[i * 4 + 1] : 128; m8[i * 4 + 2] = M[i] * 255; m8[i * 4 + 3] = gs ? gs[i * 4 + 1] : 60; }
+  return [await resize(d, w, h, W, H), await resize(m8, w, h, W, H), hair];
+}
+const webp = (b, W, H, q, alpha, f) => { let s = sharp(b, { raw: { width: W, height: H, channels: 4 } }); if (!alpha) s = s.removeAlpha(); return s.webp({ quality: q, alphaQuality: 90, effort: 6, smartSubsample: true }).toFile(f); };
+
+// ---- each figure ----
+const listFile = SITE + '/data/people.json', all = fs.existsSync(listFile) ? JSON.parse(fs.readFileSync(listFile)) : {}; all.bones = BONES; all.parent = PARENT; all.shapes = SHAPES.map((s) => s[0]); all.figures ??= {}; all.rest ??= {};
+for (const [id, C] of Object.entries(CAST)) {
+  if (only.length && !only.includes(id)) continue; blobs = []; at = 0; const A = avatar(C.base), sex = /Female/.test(C.base) ? 'f' : 'm'; A.kind = kinds(A); A.same = welded(A.pos); A.tuck = new Float32Array(A.pos.length / 3 * 2);
+  // Where each surface lies: the guide has a picture for each, everyone else one picture for all.
+  const sheets = [], auv = A.auv = Float32Array.from(A.uv), sheetOf = [], big = C.sheets;
+  if (big) A.mats.forEach((m, i) => { const k = m.replace(/^[a-z]+\d+_/, ''); sheetOf[i] = sheets.length; sheets.push({ k, mats: [[m, 0, 0, big[k] ?? 1024, big[k] ?? 1024]], w: big[k] ?? 1024, h: big[k] ?? 1024 }); });
+  else { const R = { head: [0, 0, 1024, 1024], body: [1024, 0, 1024, 1024] }, rest = A.mats.map((m) => m.replace(/^[a-z]+\d+_/, '')).filter((k) => !R[k]); rest.forEach((k, i) => { const w = 2048 / Math.max(2, rest.length); R[k] = [i * w, 1024, w, 512]; }); const sh = { k: 'all', w: 2048, h: rest.length ? 1536 : 1024, mats: [] }; A.mats.forEach((m, i) => { const r = R[m.replace(/^[a-z]+\d+_/, '')]; sheetOf[i] = 0; sh.mats.push([m, ...r]); }); sheets.push(sh);
+    for (let i = 0; i < A.mat.length; i++) { const r = R[A.mats[A.mat[i]].replace(/^[a-z]+\d+_/, '')], u = clamp(A.uv[i * 2], .001, .999), v = clamp(A.uv[i * 2 + 1], .001, .999); auv[i * 2] = (r[0] + u * r[2]) / sh.w; auv[i * 2 + 1] = 1 - (r[1] + (1 - v) * r[3]) / sh.h; } }
+  // The pieces at each level.
+  const gear = dress(A, C, sex), lod = [[], [], []], face = (i) => A.kind[i] === KIND.hair || A.kind[i] === KIND.skin || A.kind[i] === KIND.mouth || A.kind[i] === KIND.eye, tris = A.idx.length / 3;
+  for (let L = 0; L < 3; L++) { const groups = new Map(); for (let t = 0; t < tris; t++) { const i = A.idx[t * 3], s = sheetOf[A.mat[i]], f = L === 0 && face(i), k = s + (f ? 'f' : 'b'); if (L && A.kind[i] === KIND.mouth) continue; if (!groups.has(k)) groups.set(k, { s, f, hair: [], T: [] }); const g = groups.get(k); (L && A.kind[i] === KIND.hair ? g.hair : g.T).push(A.idx[t * 3], A.idx[t * 3 + 1], A.idx[t * 3 + 2]); }
+    for (const g of groups.values()) { let T = g.T; if (L && T.length) T = fewer(A, T, T.length * (L === 1 ? .34 : .09), L === 1 ? .02 : .2); if (L && g.hair.length) T = T.concat(fewer(A, g.hair, g.hair.length * (L === 1 ? .6 : .25), L === 1 ? .03 : .3)); lod[L].push(piece(A, T, g.s, g.f, g.f ? 'face' : 'body')); } }
+  const extra = {}; for (const [k, g] of Object.entries(gear)) extra[k] = g.map((q) => { q.same = welded(q.pos); q.auv = q.uv; return piece(q, q.idx, 'gear', false, k); });
+  if (pics) { const hc = tga(file(C.base, 'head_color')), pick = (u, v) => { const r = [0, 0, 0]; let n = 0; for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) { const i = ((v * hc.h | 0) + y) * hc.w + (u * hc.w | 0) + x; for (let k = 0; k < 3; k++) r[k] += hc.data[i * 4 + k]; n++; } return r.map((x) => x / n); }, cheek = [.42, .58].map((u) => pick(u, .36)).reduce((a, b) => a.map((x, i) => (x + b[i]) / 2));
+    for (const s of sheets) { const c = Buffer.alloc(s.w * s.h * 4), n = Buffer.alloc(s.w * s.h * 4, 128); let alpha = false; for (const [m, x, y, w, h] of s.mats) { const [a, b, hair] = await sheet(C.base, m, w, h, cheek, C); alpha ||= hair; for (let r = 0; r < h; r++) { a.copy(c, ((y + r) * s.w + x) * 4, r * w * 4, (r + 1) * w * 4); b.copy(n, ((y + r) * s.w + x) * 4, r * w * 4, (r + 1) * w * 4); } } const f = `${SITE}/tex/p_${id}_${s.k}`; await webp(c, s.w, s.h, big ? 90 : 84, alpha, f + '.webp'); await webp(n, s.w, s.h, big ? 90 : 82, !!big, f + '_n.webp'); s.alpha = alpha; } }
+  const head = { id, sex, sheets: sheets.map((s) => s.k), lod, gear: extra }, j = Buffer.from(JSON.stringify(head)), pad = Buffer.alloc((4 - j.length % 4) % 4, 32), len = Buffer.alloc(4); len.writeUInt32LE(j.length + pad.length); const bin = Buffer.concat([len, j, pad, ...blobs]); fs.writeFileSync(`${SITE}/data/people_${id}.bin`, bin);
+  all.rest[sex] = A.world.map((m, i) => { const q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), L = PARENT[i] < 0 ? m : A.world[PARENT[i]].clone().invert().multiply(m); L.decompose(p, q, s); return [...p.toArray(), ...q.toArray()].map((v) => +v.toFixed(6)); });
+  all.figures[id] = { sex, role: C.role, wear: C.wear ?? {}, sheets: head.sheets, gear: Object.keys(extra) }; console.log(id.padEnd(10), 'tris', lod.map((l) => l.reduce((s, p) => s + p.i / 3, 0)).join(' / '), 'gear', Object.entries(extra).map(([k, v]) => k + ':' + v.map((p) => p.i / 3).join('/')).join(' '), (bin.length / 1024).toFixed(0) + ' KB', fs.readdirSync(SITE + '/tex').filter((f) => f.startsWith(`p_${id}_`)).map((f) => `${f} ${(fs.statSync(SITE + '/tex/' + f).size / 1024).toFixed(0)}`).join(', '));
+}
+fs.writeFileSync(listFile, JSON.stringify(all));

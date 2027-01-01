@@ -1,0 +1,7 @@
+import { M, box, block, cyl, tube, fan, louvre, lathe, label, join, row, plane, bolts, model, steel, Q } from '../tools/kit.mjs';
+const W = M('paint', '#dcdedd'), F = M('galv', '#c3c7ca'), D = M('paint', '#2b2e31'), FIN = M('fin', '#3a3d40', { r: .5, m: .3 });
+export const models = { thing: model(() => { const g = join(
+  block(-2, .15, -1.1, 2, .35, 1.1, F), row(4, i => block(-1.95 + i * 1, .35, -1.05, -1.05 + i * 1, 2.1, 1.05, FIN, { b: 0 })), row(5, i => block(-2 + i * .99, .35, -1.1, -1.96 + i * .99, 2.1, 1.1, W)), block(-2, 2.1, -1.1, 2, 2.3, 1.1, W, { b: .01 }),
+  row(4, i => row(2, j => lathe([[.42, 2.3], [.46, 2.3], [.44, 2.5], [.42, 2.5], [.40, 2.3]], D, 40).at(-1.5 + i, 0, -.5 + j))), row(4, i => row(2, j => plane(.88, .88, M('wire', '#222426'), { flat: 1 }).at(-1.5 + i, 2.505, -.5 + j))),
+  louvre(.9, .9, W).at(-1, 1, 1.2), label(.5, .2, ['DANGER', '480 VOLTS'], { bg: '#c8102e', fg: '#fff' }).at(.6, 1.5, 1.07), tube([[2.2, .2, .4], [2.2, 1.6, .4], [3, 1.6, .4], [3, .1, .4]], .08, M('paint', '#1f6fb2'), { R: .2 }), tube([[2.2, .2, .7], [2.2, 1.4, .7], [3.2, 1.4, .7], [3.2, .1, .7]], .08, M('insul', '#c9ccd0', { m: .8, r: .35 }), { R: .2 }), plane(1.4, 1.6, M('chain', '#b9bec2'), { two: 1 }).at(-2.9, .9, 1), plane(.8, 1.4, M('perf', '#17191b'), {}).at(1.2, 1.1, 1.25),
+  row(8, i => cyl(.004, .002, M('plain', '#39ff6a', { led: 2, e: .8 })).rx(Math.PI / 2).at(1.0 + i * .03, 1.9, 1.11)), bolts([[.2, .6, 1.1], [.3, .6, 1.1]], .02, M('brushed', '#b9bcbf'))); return { body: g, fan: { pivot: [-1.5, 2.42, -.5], g: fan(.4, 7, D) } }; }) };

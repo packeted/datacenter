@@ -1,0 +1,20 @@
+{
+ "name": "datacenter-3d",
+ "version": "0.1.0",
+ "description": "A walkable 3D frontier AI data center in rural America, from the transmission line to the chip, with a narrated guide",
+ "scripts": {
+  "start": "node tools/serve.mjs",
+  "build": "node tools/pack.mjs dist"
+ },
+ "license": "MIT",
+ "type": "module",
+ "dependencies": {
+  "meshoptimizer": "^1.3.0",
+  "sharp": "^0.35.6",
+  "three": "^0.187.0"
+ },
+ "private": true,
+ "devDependencies": {
+  "clipper-lib": "^6.4.2"
+ }
+}

@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>World viewer</title><style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{width:100%;height:100%;display:block}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// The campus without the tour: /dev/world.html?hour=morning   then look(x,y,z, tx,ty,tz, fov)
+import * as THREE from 'three'; import { stage } from '../js/stage.js'; import { campus } from '../js/campus.js'; import { U } from '../js/light.js';
+const q = new URLSearchParams(location.search), S = await stage(document.getElementById('c'), q.get('hour') || 'morning'), { g, cam } = S, t00 = performance.now(), W = await campus(g); console.log('campus in', Math.round(performance.now() - t00), 'ms'); window.W = W; window.G = g;
+const V = { p: [330, 60, 160], t: [0, 0, 0], f: 60 }; window.look = (x, y, z, a, b, c, f = 60) => { V.p = [x, y, z]; V.t = [a, b, c]; V.f = f; g.snap = 4; }; let t0 = performance.now(), n = 0; window.ms = [];
+const loop = (t) => { const dt = Math.min(.1, (t - t0) / 1000); t0 = t; U.uTime.value += dt; cam.fov = V.f; cam.near = Math.max(.1, Math.min(2, V.p[1] * .02)); cam.far = 9000; cam.updateProjectionMatrix(); cam.position.set(...V.p); cam.lookAt(...V.t); g.reach = Math.max(1, Math.min(9, V.p[1] / 22)); g.draw(dt); window.info = [g.r.info.render.calls, g.r.info.render.triangles]; if (++n > 20) window.__ready = true; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+</script>

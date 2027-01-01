@@ -1,0 +1,11 @@
+// Fetches the CC0 surfaces, skies and plants from Poly Haven (https://polyhaven.com/license) into assets/, which is not in git.
+import fs from 'node:fs'; import path from 'node:path';
+const UA = { 'user-agent': 'generic-client/1.0' }, get = async (u) => { for (let k = 0; k < 4; k++) { const r = await fetch(u, { headers: UA }); if (r.ok) return Buffer.from(await r.arrayBuffer()); await new Promise(r => setTimeout(r, 1500 * (k + 1))); } throw new Error(u); };
+const save = async (u, f) => { if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, await get(u)); console.log(path.basename(f), (fs.statSync(f).size / 1e6).toFixed(1) + ' MB'); };
+const files = async (id) => JSON.parse(await get(`https://api.polyhaven.com/files/${id}`));
+const TEX = { '1k': 'concrete_floor_02 smooth_concrete_floor concrete_wall_008 preconcrete_wall_001 concrete_slab_wall metal_plate_02 rust_coarse_01 dirty_carpet corrugated_iron_03 green_metal_rust jersey_melange fine_grained_wood asphalt_track gravel_ground_01 anti_slip_concrete'.split(' '), '2k': 'dry_ground_01 red_laterite_soil_stones dirt sandy_gravel_02 gravelly_sand grass_ground dirt_aerial_02 aerial_grass_rock'.split(' ') };
+const HDR = 'kloofendal_43d_clear_puresky qwantani_late_afternoon_puresky qwantani_sunset_puresky qwantani_night_puresky'.split(' ');
+const MOD = 'searsia_burchellii searsia_lucida wild_rooibos_bush grass_bermuda_01 grass_medium_01 shrub_03 shrub_04 tree_small_02 quiver_tree_01 korean_fire_extinguisher_01 security_camera_01 potted_plant_04 office_notepads'.split(' ');
+for (const [res, list] of Object.entries(TEX)) for (const id of list) { const f = await files(id); for (const [k, n] of [['Diffuse', 'diff'], ['nor_gl', 'nor'], ['arm', 'arm'], ['Displacement', 'disp']]) { const u = f[k]?.[res]?.jpg?.url; if (u) await save(u, `assets/tex/${id}_${n}.jpg`); else console.log('no', id, k); } }
+for (const id of HDR) { const f = await files(id); await save(f.hdri['4k'].hdr.url, `assets/hdr/${id}.hdr`); }
+for (const id of MOD) { try { const f = await files(id), g = f.gltf['1k'].gltf; await save(g.url, `assets/models/${id}/${id}.gltf`); for (const [p, v] of Object.entries(g.include || {})) await save(v.url, `assets/models/${id}/${p}`); } catch (e) { console.log('skip', id, e.message.slice(0, 80)); } }

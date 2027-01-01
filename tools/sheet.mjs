@@ -1,0 +1,3 @@
+// Puts pictures side by side: node tools/sheet.mjs out.jpg columns width a.jpg b.jpg ...
+import sharp from 'sharp'; const [out, c, w, ...f] = process.argv.slice(2), W = +w, C = +c, m = await sharp(f[0]).metadata(), H = Math.round(W * m.height / m.width);
+await sharp({ create: { width: W * Math.min(C, f.length), height: H * Math.ceil(f.length / C), channels: 3, background: '#000' } }).composite(await Promise.all(f.map(async (p, i) => ({ input: await sharp(p).resize(W, H).toBuffer(), left: W * (i % C), top: H * Math.floor(i / C) })))).jpeg({ quality: 86 }).toFile(out);
