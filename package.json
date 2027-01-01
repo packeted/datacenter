@@ -4,7 +4,9 @@
  "description": "A walkable 3D frontier AI data center in rural America, from the transmission line to the chip, with a narrated guide",
  "scripts": {
   "start": "node tools/serve.mjs",
-  "build": "node tools/pack.mjs dist"
+  "build": "node tools/pack.mjs dist",
+  "check": "tools/check.sh",
+  "deploy": "cf deploy ./dist"
  },
  "license": "MIT",
  "type": "module",
@@ -17,6 +19,7 @@
  "devDependencies": {
   "@fontsource/barlow": "^6.0.2",
   "@fontsource/barlow-condensed": "^6.0.2",
+  "cf": "^1.4.0",
   "clipper-lib": "^6.4.2"
  }
 }

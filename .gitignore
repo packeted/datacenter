@@ -4,3 +4,5 @@ shots/
 dist/
 work/
 .DS_Store
+.cloudflare/
+.wrangler/
